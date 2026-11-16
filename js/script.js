@@ -276,5 +276,30 @@ document.addEventListener('DOMContentLoaded', () => {
             dialogButton?.focus({ preventScroll: true });
         });
     }
+    const pixelScene = document.getElementById('pixelScene');
+    const pixelReplay = document.getElementById('pixelReplay');
+    if (pixelScene && pixelReplay) {
+        const playPixelScene = () => {
+            if (motion.matches) return;
+            pixelScene.classList.remove('is-playing');
+            void pixelScene.offsetWidth;
+            pixelScene.classList.add('is-playing');
+        };
+        pixelReplay.addEventListener('click', playPixelScene);
+        pixelScene.addEventListener('animationend', event => {
+            if (event.target instanceof Element && event.target.classList.contains('pixel-character')) pixelScene.classList.remove('is-playing');
+        });
+        if ('IntersectionObserver' in window) {
+            const pixelObserver = new IntersectionObserver(entries => {
+                if (!entries[0]?.isIntersecting) return;
+                playPixelScene();
+                pixelObserver.disconnect();
+            }, { threshold: .5 });
+            pixelObserver.observe(pixelScene);
+        } else playPixelScene();
+        motion.addEventListener?.('change', () => {
+            if (motion.matches) pixelScene.classList.remove('is-playing');
+        });
+    }
     enhance(document);
 });
