@@ -94,10 +94,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
     document.addEventListener('click', event => {
-        if (menuOpen() && event.target instanceof Node && !mobileMenu?.contains(event.target) && !siteHeader?.contains(event.target)) closeMenu();
+        if (!(event.target instanceof Node) || !event.target.isConnected) return;
+        if (menuOpen() && !mobileMenu?.contains(event.target) && !siteHeader?.contains(event.target)) closeMenu();
     });
     document.addEventListener('focusin', event => {
-        if (!(event.target instanceof Node)) return;
+        if (!(event.target instanceof Node) || !event.target.isConnected) return;
         if (siteHeader?.contains(event.target)) siteHeader.classList.remove('nav-hidden');
         if (menuOpen() && !mobileMenu?.contains(event.target) && !siteHeader?.contains(event.target)) closeMenu();
     });

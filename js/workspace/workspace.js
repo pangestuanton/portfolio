@@ -222,17 +222,12 @@ function createWorkspace({ THREE, OrbitControls, buildScene, canvas, tooltip, mo
     controls.update();
     canvas.style.touchAction = 'pan-y'; // let vertical page scroll win on touch
 
-    // Idle rotation pauses while the visitor drags and resumes after a
-    // short inactivity period measured by the render loop's elapsed clock.
-    const IDLE_RESUME_DELAY = 4; // seconds
-    let lastInteractionAt = -Infinity;
+    // Orbit while letting visitors drag to inspect from any angle. Auto-rotate
+    // runs continuously (no reset/repeat control) and pauses only for
+    // reduced-motion preference.
     let zoomTarget = camera.zoom;
-    const noteInteraction = () => {
-        lastInteractionAt = elapsed;
-        controls.autoRotate = false;
-    };
-    controls.addEventListener('start', noteInteraction);
     controls.addEventListener('change', () => { zoomTarget = camera.zoom; });
+    motion.addEventListener?.('change', () => { controls.autoRotate = !motion.matches; });
 
     // ---- theme / dynamic lighting ----
     // Follows the page theme (data-theme) only — never the local clock.
@@ -356,22 +351,6 @@ function createWorkspace({ THREE, OrbitControls, buildScene, canvas, tooltip, mo
         }
     });
 
-    // ---- camera reset (button, keyboard-focusable; double-click empty space too) ----
-    let resetting = null;
-    const resetCamera = () => {
-        if (resetting) return;
-        resetting = { t: 0, fromPosition: camera.position.clone(), fromTarget: controls.target.clone(), fromZoom: camera.zoom };
-        controls.autoRotate = false;
-        controls.enabled = false;
-        lastInteractionAt = elapsed;
-    };
-    document.getElementById('workspaceReset')?.addEventListener('click', resetCamera);
-    canvas.addEventListener('dblclick', (event) => {
-        if (!raycast(event.clientX, event.clientY)) resetCamera();
-    });
-    controls.addEventListener('start', () => {
-        if (resetting) { resetting = null; controls.enabled = true; }
-    });
 
     // ---- animation state ----
     const characterAnimator = animated.character ? createCharacterAnimator(animated.character) : null;
@@ -392,29 +371,6 @@ function createWorkspace({ THREE, OrbitControls, buildScene, canvas, tooltip, mo
         // smooth wheel/pinch zoom interpolation toward the controls' target
         camera.zoom += (zoomTarget - camera.zoom) * (1 - Math.exp(-dt * 10));
         if (Math.abs(zoomTarget - camera.zoom) > 0.0005) camera.updateProjectionMatrix();
-
-        // resume idle rotation after the inactivity delay (never under reduced motion)
-        if (!motion.matches && !controls.autoRotate && !resetting
-            && elapsed - lastInteractionAt >= IDLE_RESUME_DELAY) {
-            controls.autoRotate = true;
-        }
-
-        // camera reset tween (position, target, and zoom back home)
-        if (resetting) {
-            resetting.t += dt / 0.8;
-            const k = Math.min(resetting.t, 1);
-            const e = eased(k);
-            camera.position.lerpVectors(resetting.fromPosition, homePosition, e);
-            controls.target.lerpVectors(resetting.fromTarget, homeTarget, e);
-            camera.zoom = resetting.fromZoom + (1 - resetting.fromZoom) * e;
-            zoomTarget = camera.zoom;
-            camera.updateProjectionMatrix();
-            if (k >= 1) {
-                resetting = null;
-                controls.enabled = true;
-                lastInteractionAt = elapsed;
-            }
-        }
 
         if (!motion.matches) {
             // delta-time idle: breathing, typing, head glances, posture drift
