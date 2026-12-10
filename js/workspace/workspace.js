@@ -1,4 +1,6 @@
 import { colorFor } from './palette.js';
+import { createCharacterAnimator } from './character-animation.js';
+import { createLightingController } from './lighting.js';
 
 const UNIT = 0.05;
 
@@ -202,6 +204,9 @@ function createWorkspace({ THREE, OrbitControls, buildScene, canvas, tooltip, mo
     fitFrustum(frame.clientWidth / frame.clientHeight || 16 / 9);
 
     // ---- controls ----
+    // Full horizontal rotation, bounded vertical tilt. Wheel and pinch zoom
+    // drive the orthographic camera.zoom (OrbitControls handles both, with
+    // touch-action pan-y keeping vertical page scroll on touch devices).
     const controls = new OrbitControls(camera, canvas);
     controls.target.copy(homeTarget);
     controls.enableDamping = true;
@@ -211,33 +216,35 @@ function createWorkspace({ THREE, OrbitControls, buildScene, canvas, tooltip, mo
     controls.maxPolarAngle = 1.35;
     controls.minZoom = 0.7;
     controls.maxZoom = 1.6;
+    controls.zoomSpeed = 0.7;
     controls.autoRotate = !motion.matches;
     controls.autoRotateSpeed = 1;
     controls.update();
     canvas.style.touchAction = 'pan-y'; // let vertical page scroll win on touch
 
-    // ---- theme ----
+    // Idle rotation pauses while the visitor drags and resumes after a
+    // short inactivity period measured by the render loop's elapsed clock.
+    const IDLE_RESUME_DELAY = 4; // seconds
+    let lastInteractionAt = -Infinity;
+    let zoomTarget = camera.zoom;
+    const noteInteraction = () => {
+        lastInteractionAt = elapsed;
+        controls.autoRotate = false;
+    };
+    controls.addEventListener('start', noteInteraction);
+    controls.addEventListener('change', () => { zoomTarget = camera.zoom; });
+
+    // ---- theme / dynamic lighting ----
+    // Follows the page theme (data-theme) only — never the local clock.
     const cssVar = (name) => window.getComputedStyle(root).getPropertyValue(name).trim();
     const accentColor = () => cssVar('--accent') || '#0071e3';
     highlight.material.color.set(accentColor());
 
-    const lightConfig = (dark) => ({
-        ambient: dark ? 0.22 : 0.32,
-        hemi: dark ? 0.3 : 0.55,
-        hemiSky: dark ? 0x4a5568 : 0xffffff,
-        hemiGround: dark ? 0x241f1a : 0xb8a890,
-        dir: dark ? 0.3 : 0.55,
-        dirColor: dark ? 0x8fa3c8 : 0xfff4e0,
-        lamp: dark ? 5 : 0,
-        monitor: dark ? 1.2 : 0.2,
+    const lighting = createLightingController({
+        THREE, refs, ambient, hemi, dir, lambert, basic, colorFor, accentColor,
     });
-
-    const targets = new Map();
-    let lightTargets = lightConfig(false);
     const setTheme = (dark) => {
-        lightTargets = lightConfig(dark);
-        for (const { material, key } of lambert.values()) targets.set(material, new THREE.Color(colorFor(key, dark)));
-        for (const { material, key } of basic.values()) targets.set(material, new THREE.Color(colorFor(key, dark)));
+        lighting.setTheme(dark);
         highlight.material.color.set(accentColor());
     };
     setTheme(root.dataset.theme === 'dark');
@@ -349,14 +356,16 @@ function createWorkspace({ THREE, OrbitControls, buildScene, canvas, tooltip, mo
         }
     });
 
-    // ---- camera reset (double-click empty space; no visible control) ----
+    // ---- camera reset (button, keyboard-focusable; double-click empty space too) ----
     let resetting = null;
     const resetCamera = () => {
         if (resetting) return;
-        resetting = { t: 0, fromPosition: camera.position.clone(), fromTarget: controls.target.clone() };
+        resetting = { t: 0, fromPosition: camera.position.clone(), fromTarget: controls.target.clone(), fromZoom: camera.zoom };
         controls.autoRotate = false;
         controls.enabled = false;
+        lastInteractionAt = elapsed;
     };
+    document.getElementById('workspaceReset')?.addEventListener('click', resetCamera);
     canvas.addEventListener('dblclick', (event) => {
         if (!raycast(event.clientX, event.clientY)) resetCamera();
     });
@@ -365,6 +374,7 @@ function createWorkspace({ THREE, OrbitControls, buildScene, canvas, tooltip, mo
     });
 
     // ---- animation state ----
+    const characterAnimator = animated.character ? createCharacterAnimator(animated.character) : null;
     let lastTime = 0;
     let elapsed = 0;
     let codeIndex = 0;
@@ -375,38 +385,40 @@ function createWorkspace({ THREE, OrbitControls, buildScene, canvas, tooltip, mo
 
     const update = (dt) => {
         elapsed += dt;
-        const alpha = 1 - Math.exp(-dt * 6);
 
-        // smooth lighting + material theme transition
-        ambient.intensity += (lightTargets.ambient - ambient.intensity) * alpha;
-        hemi.intensity += (lightTargets.hemi - hemi.intensity) * alpha;
-        hemi.color.lerp(new THREE.Color(lightTargets.hemiSky), alpha);
-        hemi.groundColor.lerp(new THREE.Color(lightTargets.hemiGround), alpha);
-        dir.intensity += (lightTargets.dir - dir.intensity) * alpha;
-        dir.color.lerp(new THREE.Color(lightTargets.dirColor), alpha);
-        refs.lampLight.intensity += (lightTargets.lamp - refs.lampLight.intensity) * alpha;
-        refs.monitorLight.intensity += (lightTargets.monitor - refs.monitorLight.intensity) * alpha;
-        for (const { material } of lambert.values()) material.color.lerp(targets.get(material), alpha);
-        for (const { material } of basic.values()) material.color.lerp(targets.get(material), alpha);
+        // smooth day/night lighting + material theme transition (preallocated colors)
+        lighting.update(dt);
 
-        // camera reset tween
+        // smooth wheel/pinch zoom interpolation toward the controls' target
+        camera.zoom += (zoomTarget - camera.zoom) * (1 - Math.exp(-dt * 10));
+        if (Math.abs(zoomTarget - camera.zoom) > 0.0005) camera.updateProjectionMatrix();
+
+        // resume idle rotation after the inactivity delay (never under reduced motion)
+        if (!motion.matches && !controls.autoRotate && !resetting
+            && elapsed - lastInteractionAt >= IDLE_RESUME_DELAY) {
+            controls.autoRotate = true;
+        }
+
+        // camera reset tween (position, target, and zoom back home)
         if (resetting) {
             resetting.t += dt / 0.8;
             const k = Math.min(resetting.t, 1);
             const e = eased(k);
             camera.position.lerpVectors(resetting.fromPosition, homePosition, e);
             controls.target.lerpVectors(resetting.fromTarget, homeTarget, e);
-            if (k >= 1) { resetting = null; controls.enabled = true; controls.autoRotate = !motion.matches; }
+            camera.zoom = resetting.fromZoom + (1 - resetting.fromZoom) * e;
+            zoomTarget = camera.zoom;
+            camera.updateProjectionMatrix();
+            if (k >= 1) {
+                resetting = null;
+                controls.enabled = true;
+                lastInteractionAt = elapsed;
+            }
         }
 
         if (!motion.matches) {
-            // subtle typing + head sway
-            const type = Math.sin(elapsed * 9);
-            animated.character?.elbows.forEach((elbow, i) => { elbow.rotation.x = (i === 0 ? type : -type) * 0.12; });
-            if (animated.character?.head) {
-                animated.character.head.rotation.y = Math.sin(elapsed * 0.4) * 0.06;
-                animated.character.head.rotation.x = Math.sin(elapsed * 0.25) * 0.04;
-            }
+            // delta-time idle: breathing, typing, head glances, posture drift
+            characterAnimator?.update(dt);
             // blinking terminal cursor
             refs.cursor.visible = Math.floor(elapsed * 1.6) % 2 === 0;
             // router LEDs chase

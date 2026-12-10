@@ -64,6 +64,13 @@ export function buildScene(ctx) {
     sky.position.set(16 * UNIT, 16 * UNIT, -22 * UNIT);
     sceneGroup.add(sky);
     dispose.push(sky.geometry);
+    // Night sky sits just behind the day sky (same center, slightly deeper);
+    // the lighting controller cross-fades between the two materials.
+    const skyNightMat = basic('skyNight');
+    const skyNight = new THREE.Mesh(new THREE.BoxGeometry(16 * UNIT, 16 * UNIT, 2 * UNIT), skyNightMat);
+    skyNight.position.set(16 * UNIT, 16 * UNIT, -22.6 * UNIT);
+    sceneGroup.add(skyNight);
+    dispose.push(skyNight.geometry);
     builder.box('windowFrame', 7, 7, -22, 18, 18, 1);
     builder.box('windowFrame', 15, 8, -22, 2, 16, 1); // vertical mullion
     builder.box('windowFrame', 8, 15, -22, 16, 2, 1); // horizontal mullion
@@ -72,6 +79,11 @@ export function buildScene(ctx) {
     sun.position.set(11 * UNIT, 19 * UNIT, -21.4 * UNIT);
     sceneGroup.add(sun);
     dispose.push(sun.geometry);
+    const moonMat = basic('moon');
+    const moon = new THREE.Mesh(new THREE.BoxGeometry(2 * UNIT, 2 * UNIT, 1 * UNIT), moonMat);
+    moon.position.set(20 * UNIT, 19 * UNIT, -21.4 * UNIT);
+    sceneGroup.add(moon);
+    dispose.push(moon.geometry);
 
     // ---- desk ----
     builder.box('woodLight', -24, 15, -20, 26, 1, 11); // top
@@ -298,5 +310,9 @@ export function buildScene(ctx) {
         clock: { minuteHand, hourHand },
         lampLight,
         monitorLight,
+        skyDay: { mesh: sky, material: skyMat },
+        skyNight: { mesh: skyNight, material: skyNightMat },
+        sun: { mesh: sun, material: sunMat },
+        moon: { mesh: moon, material: moonMat },
     };
 }

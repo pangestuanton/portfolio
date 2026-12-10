@@ -164,6 +164,36 @@ document.addEventListener('DOMContentLoaded', () => {
     backToTop?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: motion.matches ? 'auto' : 'smooth' }));
     updateScroll();
 
+    // Split selected headings into word spans so they can rise with a gentle
+    // stagger when revealed. The accessible name stays intact (aria-label on
+    // the heading, aria-hidden spans), and the split never runs under
+    // reduced motion or without a reveal observer.
+    const splitWords = (element) => {
+        if (!(element instanceof HTMLElement) || element.dataset.textSplit) return;
+        const text = element.textContent?.trim();
+        if (!text || element.querySelector('a, button, img, svg')) return;
+        element.dataset.textSplit = '';
+        element.setAttribute('aria-label', text);
+        element.textContent = '';
+        text.split(/\s+/).forEach((word, index, words) => {
+            const span = document.createElement('span');
+            span.className = 'text-word';
+            span.setAttribute('aria-hidden', 'true');
+            span.style.setProperty('--word-delay', `${index * 45}ms`);
+            span.textContent = word;
+            element.append(span);
+            if (index < words.length - 1) element.append(document.createTextNode(' '));
+        });
+    };
+    const textRevealTargets = '.hero h1, .section h2, .contact-section h2, .archive-header h1';
+    if (!motion.matches && 'IntersectionObserver' in window) {
+        document.querySelectorAll(textRevealTargets).forEach(splitWords);
+        // Hero copy enters as a quick sequence once the reveal fires.
+        document.querySelectorAll('.hero-copy > *').forEach((child, index) => {
+            if (child instanceof HTMLElement) child.style.setProperty('--reveal-delay', `${index * 70}ms`);
+        });
+    }
+
     /** @type {Set<Animation>} */
     const animations = new Set();
     /** @param {HTMLElement} element @param {number} [delay] */
@@ -192,9 +222,25 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     /** @param {ParentNode} scope @param {boolean} [enter] */
     const enhance = (scope, enter = false) => {
+        if (!motion.matches) scope.querySelectorAll(textRevealTargets).forEach(splitWords);
         scope.querySelectorAll('.reveal:not(.is-visible)').forEach(item => {
             if (revealObserver && !motion.matches) revealObserver.observe(item);
             else item.classList.add('is-visible');
+        });
+        // Stagger sibling reveals (experience entries, skill cards) and the
+        // cards inside a reveal container so groups arrive as a soft cascade.
+        scope.querySelectorAll('.skill-grid article').forEach((card, index) => {
+            if (card instanceof HTMLElement) {
+                card.classList.add('reveal');
+                card.style.setProperty('--reveal-delay', `${index * 70}ms`);
+                if (revealObserver && !motion.matches) revealObserver.observe(card);
+                else card.classList.add('is-visible');
+            }
+        });
+        scope.querySelectorAll('.experience-list .reveal, .skill-grid.reveal').forEach(group => {
+            const items = [...group.parentElement?.children || []].filter(child =>
+                child instanceof HTMLElement && child.classList.contains('reveal'));
+            items.forEach((sibling, index) => sibling.style.setProperty('--reveal-delay', `${index * 70}ms`));
         });
         if (enter) scope.querySelectorAll('.session-card, .card').forEach((card, index) => {
             if (card instanceof HTMLElement) animateIn(card, Math.min(index, 4) * 24);

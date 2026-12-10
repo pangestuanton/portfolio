@@ -2,8 +2,10 @@ import * as THREE from 'three';
 import { UNIT, voxelMesh } from './voxel.js';
 
 // A seated voxel developer with black curly hair and a casual flannel shirt.
-// Static body voxels go into the shared instanced batch; the head and arms are
-// individual groups so they can animate subtly (head glances, typing hands).
+// Static body voxels go into the shared instanced batch; the torso, head and
+// arms are individual groups so they can animate subtly (breathing, typing,
+// head glances, posture shifts). Torso, arms and head share one waist pivot
+// so the upper body moves as a connected whole.
 export function buildCharacter(ctx) {
     const { builder, mat, addInteractive, animated } = ctx;
 
@@ -14,16 +16,23 @@ export function buildCharacter(ctx) {
     // ---- static body (batched) ----
     const body = (key, lx, ly, lz, w, h, d) => builder.add(key, cx + lx, ly, cz + lz, w, h, d);
 
-    // Pelvis / hips (pants).
+    // Pelvis / hips (pants) stay in the static batch; everything above the
+    // waist rides on the pivot group below.
     body('pants', -3, 9, -2, 6, 3, 4);
-    // Torso: flannel shirt with plaid accents.
-    body('shirt', -3, 12, -2, 6, 9, 4);
-    body('shirtDark', -3, 13, -2, 6, 1, 4);
-    body('shirtDark', -3, 17, -2, 6, 1, 4);
-    body('shirtCheck', -1, 12, -2, 1, 9, 4);
-    body('shirtCheck', 1, 15, -2, 1, 6, 4);
+
+    // ---- torso (animated waist pivot) ----
+    const torso = new THREE.Group();
+    torso.position.set(cx * UNIT, 12 * UNIT, cz * UNIT);
+    const t = (key, lx, ly, lz, w = 1, hh = 1, d = 1) => torso.add(voxelMesh(THREE, mat(key), lx, ly, lz, w, hh, d));
+    // Torso: flannel shirt with plaid accents (grid Y now relative to the waist).
+    t('shirt', -3, 0, -2, 6, 9, 4);
+    t('shirtDark', -3, 1, -2, 6, 1, 4);
+    t('shirtDark', -3, 5, -2, 6, 1, 4);
+    t('shirtCheck', -1, 0, -2, 1, 9, 4);
+    t('shirtCheck', 1, 3, -2, 1, 6, 4);
     // Neck.
-    body('skin', -1, 21, -1, 2, 1, 2);
+    t('skin', -1, 9, -1, 2, 1, 2);
+    ctx.sceneGroup.add(torso);
     // Thighs (seated, forward toward the desk).
     body('pants', -3, 9, -6, 3, 3, 5);
     body('pants', 1, 9, -6, 3, 3, 5);
@@ -34,9 +43,9 @@ export function buildCharacter(ctx) {
     body('shoe', -3, 0, -8, 3, 2, 4);
     body('shoe', 1, 0, -8, 3, 2, 4);
 
-    // ---- head (animated group) ----
+    // ---- head (animated group, parented to the torso pivot) ----
     const head = new THREE.Group();
-    head.position.set(cx * UNIT, 22 * UNIT, cz * UNIT);
+    head.position.set(0, 10 * UNIT, 0); // was grid Y 22; torso pivot sits at grid Y 12
     const h = (key, lx, ly, lz, w = 1, hh = 1, d = 1) => head.add(voxelMesh(THREE, mat(key), lx, ly, lz, w, hh, d));
     // Skull.
     h('skin', -2, 0, -2, 5, 5, 5);
@@ -53,13 +62,13 @@ export function buildCharacter(ctx) {
     h('black', -2, 3, -3, 1, 1, 1);
     h('black', 1, 3, -3, 1, 1, 1);
     h('skinShadow', -1, 1, -3, 2, 1, 1);
-    ctx.sceneGroup.add(head);
+    torso.add(head);
 
-    // ---- arms (animated groups) ----
+    // ---- arms (animated groups, parented to the torso pivot) ----
     const elbows = [];
     for (const side of [-1, 1]) {
         const arm = new THREE.Group();
-        arm.position.set((cx + 3 * side) * UNIT, 20 * UNIT, cz * UNIT);
+        arm.position.set(3 * side * UNIT, 8 * UNIT, 0); // was grid (cx ± 3, 20, cz); pivot-relative now
 
         // Upper arm: shirt sleeve over skin, shoulder to elbow.
         arm.add(voxelMesh(THREE, mat('shirt'), Math.min(0, side), -2, -1, 2, 2, 2));
@@ -72,10 +81,10 @@ export function buildCharacter(ctx) {
         elbow.add(voxelMesh(THREE, mat('skin'), -1, 2, -9, 2, 2, 2));
         arm.add(elbow);
         elbows.push(elbow);
-        ctx.sceneGroup.add(arm);
+        torso.add(arm);
     }
 
-    animated.character = { head, elbows };
+    animated.character = { torso, head, elbows };
 
     // Whole-character hit area for "About".
     addInteractive({ id: 'character', label: 'About me', target: '#about', x: cx - 4, y: 0, z: cz - 8, w: 8, h: 28, d: 10 });

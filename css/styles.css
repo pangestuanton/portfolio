@@ -242,6 +242,9 @@ footer svg { width: 14px; }
 .workspace-fallback[hidden] { display: none; }
 .workspace-tooltip { position: absolute; z-index: 6; padding: 7px 11px; border: 1px solid var(--line); border-radius: 100px; color: var(--text); background: var(--surface); box-shadow: var(--shadow-sm); backdrop-filter: blur(16px) saturate(160%); -webkit-backdrop-filter: blur(16px) saturate(160%); font: 400 11px var(--mono); white-space: nowrap; pointer-events: none; transform: translate(-50%, calc(-100% - 10px)); }
 .workspace-tooltip[hidden] { display: none; }
+.workspace-reset { position: absolute; z-index: 6; top: 10px; right: 10px; width: 36px; height: 36px; padding: 0; display: grid; place-items: center; border: 1px solid var(--line-strong); border-radius: 50%; color: var(--text-soft); background: var(--surface); box-shadow: var(--shadow-sm); backdrop-filter: blur(16px) saturate(160%); -webkit-backdrop-filter: blur(16px) saturate(160%); cursor: pointer; transition: color .2s, background .2s, transform .2s; }
+.workspace-reset:hover { color: var(--text); background: var(--surface-muted); }
+.workspace-reset:active { transform: scale(.94); }
 
 @media (min-width: 720px) {
     .workspace-stage { grid-column: 1 / -1; }
