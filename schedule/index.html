@@ -48,7 +48,7 @@
                 <p class="section-label">Pangestu Anton &amp; Aura Leviona</p>
                 <h1>Dua kampus,<br><span>satu cerita.</span></h1>
                 <p>Di antara kuliah dan cita-cita, selalu ada jeda untuk saling bercerita.</p>
-                <a class="inline-link" href="#sharedTime">Temukan waktu bersama <i data-lucide="arrow-down-right" aria-hidden="true"></i></a>
+                <a class="inline-link" href="#genapComingSoon">Semester Genap segera hadir <i data-lucide="arrow-down-right" aria-hidden="true"></i></a>
             </div>
             <div class="schedule-orbit" aria-hidden="true" data-tilt>
                 <div class="orbit-ring"></div>
@@ -57,61 +57,41 @@
                 <div class="orbit-person orbit-aura"><div class="orbit-photo"><img src="/assets/schedule/anton-aura.webp" alt="" width="1026" height="1368" decoding="async"></div><small>Viona</small></div>
                 <p>Langkah yang berbeda untuk tujuan yang sama.</p>
             </div>
+            <div class="study-stage reveal" id="studyStage">
+                <div class="study-frame">
+                    <canvas class="study-canvas" id="studyCanvas" role="img" aria-label="Ilustrasi voxel ruang belajar: Pangestu Anton dan Aura Leviona duduk berdampingan di meja kayu bersama, masing-masing dengan laptop, buku, dan secangkir minuman."></canvas>
+                    <noscript><div class="study-fallback">Ilustrasi belajar bersama membutuhkan JavaScript.</div></noscript>
+                    <div class="study-fallback" id="studyFallback" hidden></div>
+                </div>
+                <p class="study-hint">Seret untuk memutar · <span>Pangestu Anton</span> di kiri, <span>Aura Leviona</span> di kanan</p>
+            </div>
         </header>
 
-        <div class="schedule-campus" role="group" aria-label="Pilih jadwal kampus">
-            <button class="campus-option" type="button" data-campus="itera" aria-pressed="true"><span>Pangestu Anton</span><small>ITERA · Teknik Informatika</small></button>
-            <button class="campus-option" type="button" data-campus="unila" aria-pressed="false"><span>Aura Leviona</span><small>UNILA · PPKn</small></button>
-        </div>
-
-        <section class="schedule-workspace" aria-labelledby="scheduleTitle">
-            <div class="schedule-toolbar">
-                <div>
-                    <h2 id="scheduleTitle">Pangestu Anton <span>ITERA · Teknik Informatika</span></h2>
-                    <p class="schedule-summary" id="scheduleSummary"></p>
-                    <p class="schedule-live" id="scheduleNow" hidden></p>
-                </div>
-                <div class="schedule-view" role="group" aria-label="Tampilan jadwal">
-                    <button type="button" data-view="daily" aria-pressed="true"><i data-lucide="list" aria-hidden="true"></i> Harian</button>
-                    <button type="button" data-view="weekly" aria-pressed="false"><i data-lucide="calendar-days" aria-hidden="true"></i> Mingguan</button>
-                </div>
+        <section class="genap-soon" id="genapComingSoon" aria-labelledby="genapTitle">
+            <p class="section-label">Ruang untuk berdua</p>
+            <h2 id="genapTitle">Semester Genap <span>segera hadir</span></h2>
+            <p class="genap-copy">Semester Gasal sudah selesai, terima kasih sudah menemani setiap jeda di antaranya. Jadwal Semester Genap untuk Pangestu Anton (ITERA) dan Aura Leviona (UNILA) sedang disiapkan — kami akan kembali dengan waktu bersama yang baru.</p>
+            <div class="genap-cards">
+                <article class="genap-card">
+                    <i data-lucide="graduation-cap" aria-hidden="true"></i>
+                    <h3>Pangestu Anton</h3>
+                    <p>ITERA · Teknik Informatika</p>
+                </article>
+                <article class="genap-card">
+                    <i data-lucide="heart" aria-hidden="true"></i>
+                    <h3>Aura Leviona</h3>
+                    <p>UNILA · PPKn</p>
+                </article>
             </div>
-
-            <div class="schedule-week-meta">
-                <p id="weekLabel"></p>
-                <button class="secondary-button" id="todayButton" type="button">Hari ini <i data-lucide="corner-down-left" aria-hidden="true"></i></button>
-            </div>
-            <div class="schedule-days" id="dayNavigation" role="group" aria-label="Pilih hari"></div>
-
-            <section class="shared-time" id="sharedTime" aria-labelledby="sharedTitle">
-                <div class="shared-heading">
-                    <div><p class="section-label">Ruang untuk berdua</p><h3 id="sharedTitle">Waktu bersama</h3><p id="sharedDay"></p></div>
-                    <span class="shared-symbol" aria-hidden="true"><i data-lucide="sparkles"></i></span>
-                </div>
-                <div id="sharedContent"></div>
-                <details class="shared-week">
-                    <summary>Intip jeda seminggu <i data-lucide="chevron-down" aria-hidden="true"></i></summary>
-                    <div id="sharedWeek"></div>
-                </details>
-                <p class="shared-note">Jeda tanpa perkuliahan di kedua jadwal, dalam rentang 07.00-21.00 WIB, minimal 30 menit. Sesuaikan dengan kegiatan lain dan waktu perjalanan.</p>
-            </section>
-
-            <div class="schedule-conflicts" id="conflictNotice" hidden></div>
-            <p class="schedule-sr-only" id="scheduleAnnouncement" role="status" aria-live="polite" aria-atomic="true"></p>
-            <div class="schedule-content" id="scheduleContent"></div>
-            <noscript><p class="schedule-empty">Aktifkan JavaScript untuk melihat jadwal dan detail perkuliahan.</p></noscript>
-            <div class="schedule-footnote"><i data-lucide="info" aria-hidden="true"></i><p>Jadwal berulang setiap minggu. Pilih sesi untuk melihat detail perkuliahan.</p><span>Asia/Jakarta · WIB</span></div>
+            <p class="genap-note">Sampai bertemu di semester berikutnya — tetap di ruang belajar kecil ini.</p>
         </section>
     </main>
 
     <footer class="container"><span>© 2026 Pangestu Anton Widodo</span><a href="#top">Kembali ke atas <i data-lucide="arrow-up" aria-hidden="true"></i></a></footer>
 
-    <dialog class="project-dialog schedule-dialog" id="sessionDialog" aria-labelledby="sessionTitle">
-        <div class="dialog-bar"><span class="mono">Detail perkuliahan</span><button class="icon-button" id="sessionClose" type="button" aria-label="Tutup detail"><i data-lucide="x" aria-hidden="true"></i></button></div>
-        <div class="dialog-body" id="sessionDetails"></div>
-    </dialog>
     <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
     <script src="/js/script.js" defer></script>
-    <script src="/schedule/app.mjs" type="module"></script>
+    <script type="importmap">{"imports":{"three":"/js/vendor/three.module.min.js"}}</script>
+    <script type="module" src="/schedule/study/study.mjs"></script>
 </body>
 </html>

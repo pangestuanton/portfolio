@@ -1,0 +1,6 @@
+- Does not want changes committed, pushed, or deployed without explicit authorization. Confidence: 0.9
+- Prefers minimal dependencies and the simplest maintainable integration; vendors dependencies locally rather than relying on runtime third-party CDNs, and avoids unnecessary build tooling. Confidence: 0.85
+- Prefers web content to be full-width and responsive across desktop/tablet/mobile; dislikes fixed max-width caps that shrink content into a small centered panel. Confidence: 0.7
+- Communicates in Indonesian and prefers responses in Indonesian. Confidence: 0.8
+- Prefers audit-first, preservation-oriented enhancements: inspect the existing implementation, data, and working-tree state before modifying, make localized changes that preserve working logic, routes, and privacy behavior, and avoid replacing real functionality with mock/static data or unnecessary backends and framework migrations. Confidence: 0.9
+- Prefers clean, warm, minimalist editorial design with subtle, calm, purposeful interactions; dislikes excessive decoration including excessive pink or gradients, glassmorphism, and cartoonish, childish, or generic decorative styling. Confidence: 0.8

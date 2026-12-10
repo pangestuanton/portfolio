@@ -193,3 +193,53 @@
     .session-title { font-size: 14px; }
     .campus-option { padding-inline: 12px; }
 }
+
+/* --- our study date: warm identity layer on the existing token system --- */
+.schedule-page { --study-ivory: #f7f4ee; --study-beige: #e9e0d3; --study-brown: #806b59; --study-sage: #a7b49a; --study-rose: #d9aaa6; --study-charcoal: #292929; }
+:root[data-theme='dark'] .schedule-page { --study-ivory: #1c1a18; --study-beige: #282420; --study-brown: #a98d76; --study-sage: #93a583; --study-rose: #c08a85; --study-charcoal: #f5f0e8; }
+.schedule-personal-heading .section-label { color: var(--study-brown); }
+.schedule-personal-heading h1 { letter-spacing: -.04em; }
+.schedule-personal-heading .inline-link { color: var(--study-brown); }
+.study-stage { display: grid; gap: 10px; margin-top: 4px; }
+.study-frame { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius-md); }
+.study-canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; }
+.study-fallback { position: absolute; inset: 0; padding: 24px; display: grid; place-items: center; border: 1px dashed var(--line-strong); border-radius: var(--radius-md); color: var(--text-soft); background: var(--surface-solid); text-align: center; font: 400 12px/1.5 var(--mono); }
+.study-fallback[hidden] { display: none; }
+.study-hint { margin: 0; color: var(--text-soft); font-size: 11px; }
+.study-hint span { color: var(--text); font-weight: 500; }
+.shared-time { border-color: color-mix(in srgb, var(--study-rose) 35%, var(--line)); background: radial-gradient(ellipse at top right, color-mix(in srgb, var(--study-rose) 14%, transparent), transparent 62%), radial-gradient(ellipse at bottom left, color-mix(in srgb, var(--study-sage) 12%, transparent), transparent 55%), var(--surface-solid); }
+.shared-heading .section-label { color: var(--study-brown); }
+.shared-busy { background: var(--study-rose); }
+.shared-timeline-unila .shared-busy { background: var(--study-sage); }
+.shared-best { color: var(--study-brown); border-color: var(--study-brown); }
+.shared-week-day[aria-pressed='true'] { border-color: color-mix(in srgb, var(--study-sage) 55%, var(--line)); background: color-mix(in srgb, var(--study-sage) 12%, var(--surface-solid)); }
+.campus-option[data-campus='itera'] > span { color: var(--study-rose); }
+.campus-option[data-campus='unila'] > span { color: var(--study-sage); }
+.session-card:hover { border-color: color-mix(in srgb, var(--study-rose) 45%, var(--line)); }
+.schedule-dialog { border-color: color-mix(in srgb, var(--study-rose) 30%, var(--line)); }
+.schedule-dialog .section-label { color: var(--study-brown); }
+
+@media (min-width: 720px) {
+    .study-stage { grid-column: 1 / -1; }
+    .study-frame { aspect-ratio: 16 / 9; }
+}
+
+/* --- semester genap coming soon (replaces the finished gasal timetable) --- */
+.genap-soon { margin: 40px 0 76px; padding: 44px 24px; border: 1px solid color-mix(in srgb, var(--study-rose) 35%, var(--line)); border-radius: var(--radius-lg); background: radial-gradient(ellipse at top right, color-mix(in srgb, var(--study-rose) 14%, transparent), transparent 62%), radial-gradient(ellipse at bottom left, color-mix(in srgb, var(--study-sage) 12%, transparent), transparent 55%), var(--surface-solid); box-shadow: var(--shadow-sm); text-align: center; scroll-margin-top: 95px; }
+.genap-soon .section-label { color: var(--study-brown); }
+.genap-soon h2 { margin: 0; font-size: clamp(28px, 7vw, 44px); font-weight: 600; letter-spacing: -.04em; line-height: 1.08; }
+.genap-soon h2 span { color: var(--text-soft); }
+.genap-copy { max-width: 560px; margin: 16px auto 0; color: var(--text-soft); font-size: 14px; line-height: 1.7; }
+.genap-cards { display: grid; gap: 12px; max-width: 560px; margin: 28px auto 0; }
+.genap-card { padding: 20px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
+.genap-card > svg { color: var(--study-brown); }
+.genap-card:nth-child(1) > svg { color: var(--study-rose); }
+.genap-card:nth-child(2) > svg { color: var(--study-sage); }
+.genap-card h3 { margin: 10px 0 3px; font-size: 17px; font-weight: 600; letter-spacing: -.02em; }
+.genap-card p { margin: 0; color: var(--text-soft); font-size: 12px; }
+.genap-note { margin: 24px 0 0; color: var(--text-soft); font: 400 11px var(--mono); }
+
+@media (min-width: 720px) {
+    .genap-soon { padding: 56px 44px; }
+    .genap-cards { grid-template-columns: 1fr 1fr; }
+}

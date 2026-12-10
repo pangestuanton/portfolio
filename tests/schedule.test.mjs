@@ -145,3 +145,16 @@ test('schedule stays hidden from portfolio and sitemap, with explicit direct Ver
         assert.ok(config.rewrites.some(rule => rule.source === path && rule.destination === '/schedule/index.html'));
     }
 });
+
+test('finished gasal timetable is hidden behind the genap coming-soon page', () => {
+    const page = readFileSync(new URL('../schedule/index.html', import.meta.url), 'utf8');
+    assert.match(page, /id="genapComingSoon"/);
+    assert.match(page, /Semester Genap/);
+    // The gasal UI and its runtime must not be part of the served page.
+    assert.doesNotMatch(page, /id="(sharedTime|scheduleContent|dayNavigation|scheduleNow|sessionDialog)"/);
+    assert.doesNotMatch(page, /schedule\/app\.mjs/);
+    // Archived gasal data stays intact in data.mjs for the next semester.
+    assert.equal(schedules.itera.semester, 'Gasal 2026/2027');
+    assert.equal(schedules.itera.sessions.length, 11);
+    assert.equal(schedules.unila.sessions.length, 7);
+});
