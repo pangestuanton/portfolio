@@ -360,7 +360,6 @@ function createWorkspace({ THREE, OrbitControls, buildScene, canvas, tooltip, mo
     let lastCodeSwitch = 0;
     let lastMinute = -1;
     const steamBase = refs.steam.map((puff) => puff.position.y);
-    const eased = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
     const update = (dt) => {
         elapsed += dt;
