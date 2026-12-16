@@ -15,7 +15,7 @@
     <meta property="og:title" content="Pangestu Anton Widodo - Software Developer">
     <meta property="og:description" content="An Informatics Engineering student building web applications and automation systems.">
     <meta property="og:url" content="https://antonique.web.id/">
-    <meta property="og:image" content="https://antonique.web.id/assets/figma%20boy.jpeg">
+    <meta property="og:image" content="https://antonique.web.id/assets/profile.jpg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -27,6 +27,7 @@
             document.documentElement.dataset.theme = dark ? 'dark' : 'light';
         })();
     </script>
+    <link rel="stylesheet" href="css/tokens.css">
     <link rel="stylesheet" href="css/styles.css">
     <link rel="stylesheet" href="css/interactions.css">
 </head>
@@ -49,6 +50,7 @@
                 <nav class="desktop-nav" aria-label="Main navigation">
                     <a href="#about">About</a>
                     <a href="#experience">Experience</a>
+                    <a href="#skills">Stack</a>
                     <a href="#projects">Projects</a>
                     <a href="#contact">Contact</a>
                 </nav>
@@ -62,6 +64,7 @@
         <nav class="mobile-menu" id="mobileMenu" aria-label="Mobile navigation" aria-hidden="true" inert>
             <a href="#about">About <i data-lucide="arrow-right"></i></a>
             <a href="#experience">Experience <i data-lucide="arrow-right"></i></a>
+            <a href="#skills">Stack <i data-lucide="arrow-right"></i></a>
             <a href="#projects">Projects <i data-lucide="arrow-right"></i></a>
             <a href="#contact">Contact <i data-lucide="arrow-right"></i></a>
         </nav>
@@ -71,7 +74,7 @@
                 <div class="workspace-stage reveal" id="workspaceStage">
                     <div class="workspace-heading">
                         <p class="section-label">My workspace</p>
-                        <p class="workspace-note">A miniature corner of where I work — drag to rotate, hover an object to explore.</p>
+                        <p class="workspace-note">A miniature corner of where I work — drag to rotate, hover an object to explore, or use Alt + scroll to zoom.</p>
                     </div>
                     <div class="workspace-frame">
                         <canvas class="workspace-canvas" id="workspaceCanvas" role="img" aria-label="A 3D voxel diorama of a cozy personal workspace: a wooden desk with a laptop and two monitors, a seated developer, a bookshelf, bed, plants, and a window."></canvas>
@@ -94,7 +97,7 @@
                     </dl>
                 </div>
                 <figure class="hero-photo reveal">
-                    <img src="assets/figma boy.jpeg" alt="Pangestu Anton Widodo" fetchpriority="high" data-tilt>
+                    <img src="assets/profile.jpg" width="720" height="1277" alt="Pangestu Anton Widodo" fetchpriority="high" data-tilt>
                     <figcaption class="pixel-scene" id="pixelScene">
                         <svg class="pixel-scene-art" viewBox="0 0 192 112" role="img" aria-label="Pixel art Pangestu dengan kemeja flanel merah sedang menulis kode di laptop" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
                             <rect x="4" y="96" width="184" height="4" fill="currentColor" opacity=".23"/>
@@ -143,61 +146,79 @@
             <section class="section container" id="education">
                 <header class="section-header reveal"><p class="section-label">Education</p><h2>Academic background.</h2></header>
                 <article class="education-panel reveal">
-                    <div><span class="mono">2025 - present</span><h3>Institut Teknologi Sumatera</h3><p>Bachelor of Informatics Engineering</p></div>
-                    <dl><div><dt>GPA</dt><dd>3.49 / 4.00</dd></div><div><dt>Focus</dt><dd>Web, software, AI</dd></div><div><dt>Status</dt><dd>Active student</dd></div></dl>
+                    <div class="education-entries">
+                        <div><span class="mono">2025 - present</span><h3>Institut Teknologi Sumatera</h3><p>Bachelor of Informatics Engineering · <a href="https://if.itera.ac.id" target="_blank" rel="noopener noreferrer">if.itera.ac.id</a></p></div>
+                        <div><span class="mono">2022 - 2025</span><h3>SMA Negeri 1 Sumberejo</h3><p>Focused on science and technology learning through the Merdeka curriculum.</p></div>
+                    </div>
+                    <dl><div><dt>Focus</dt><dd>Web, software, AI</dd></div><div><dt>Status</dt><dd>Active student</dd></div></dl>
                 </article>
             </section>
 
             <section class="section container" id="experience">
-                <header class="section-header reveal"><p class="section-label">Experience since 2025</p><h2>Campus and organizational experience.</h2></header>
+                <header class="section-header reveal"><p class="section-label">Experience</p><h2>Campus, organizational and school experience.</h2></header>
                 <div class="experience-list">
                     <article class="experience-item reveal">
-                        <div class="experience-media"><img src="assets/minecraft_redstone.jpg" alt="PPLK ITERA 2026 - Minecraft Redstone Workshop" loading="lazy"></div>
+                        <div class="experience-index" aria-hidden="true">01</div>
                         <div class="experience-content"><div class="item-meta"><span class="mono">Jul - Aug 2026</span><span>Technology</span></div><h3>PPLK ITERA 2026</h3><p class="role">Front-End Staff · IMTEK Division</p><p>Built the event website interface, adapted the layout for mobile devices, and coordinated with the technology team throughout development.</p><ul class="tag-list"><li>Front-end</li><li>Responsive UI</li><li>Teamwork</li></ul></div>
                     </article>
                     <article class="experience-item reveal">
-                        <div class="experience-media"><img src="assets/minecraft_village.jpg" alt="Expo GENSIP 2026 - Minecraft Harbor Village" loading="lazy"></div>
+                        <div class="experience-index" aria-hidden="true">02</div>
                         <div class="experience-content"><div class="item-meta"><span class="mono">Dec 2025 - Jan 2026</span><span>Leadership</span></div><h3>Expo GENSIP 2026</h3><p class="role">Event Chair / Project Manager</p><p>Planned the event, assigned responsibilities, tracked the team's work, and led the campus promotion program.</p><ul class="tag-list"><li>Project planning</li><li>Coordination</li></ul></div>
                     </article>
                     <article class="experience-item reveal">
-                        <div class="experience-media"><img src="assets/minecraft_mountains.jpg" alt="Clash of Generations 2026 - Minecraft Mountain Arena" loading="lazy"></div>
+                        <div class="experience-index" aria-hidden="true">03</div>
                         <div class="experience-content"><div class="item-meta"><span class="mono">May 2026</span><span>Committee</span></div><h3>Clash of Generations 2026</h3><p class="role">Field Coordinator Division</p><p>Helped manage participants and spectators during the Informatics Engineering inter-cohort mini-soccer tournament.</p><ul class="tag-list"><li>Field coordination</li><li>Event operations</li></ul></div>
                     </article>
                     <article class="experience-item reveal">
-                        <div class="experience-media"><img src="assets/minecraft_deep_dark.png" alt="IF 2026 Cohort President Election - Minecraft Ancient City" loading="lazy"></div>
+                        <div class="experience-index" aria-hidden="true">04</div>
                         <div class="experience-content"><div class="item-meta"><span class="mono">Jan - Feb 2026</span><span>Committee</span></div><h3>IF 2026 Cohort President Election</h3><p class="role">Field Coordinator Division</p><p>Supervised the election process and helped maintain an orderly environment throughout voting.</p><ul class="tag-list"><li>Supervision</li><li>Event operations</li></ul></div>
                     </article>
                     <article class="experience-item reveal">
-                        <div class="experience-media"><img src="assets/minecraft_lush_cave.jpg" alt="HMIF ITERA - Minecraft Lush Cave" loading="lazy"></div>
+                        <div class="experience-index" aria-hidden="true">05</div>
                         <div class="experience-content"><div class="item-meta"><span class="mono">Apr 2025 - present</span><span>Organization</span></div><h3>HMIF ITERA</h3><p class="role">Member of the Informatics Student Association</p><p>Participate in association programs that develop discipline, communication, teamwork, and organizational responsibility.</p><ul class="tag-list"><li>Organization</li><li>Communication</li></ul></div>
                     </article>
                     <article class="experience-item reveal">
-                        <div class="experience-media"><img src="assets/minecraft_welcoming_night.jpg" alt="Nordbyte 2025 Welcoming Night - Minecraft Night Gathering" loading="lazy"></div>
+                        <div class="experience-index" aria-hidden="true">06</div>
                         <div class="experience-content"><div class="item-meta"><span class="mono">Oct - Nov 2025</span><span>Committee</span></div><h3>Nordbyte 2025 Welcoming Night</h3><p class="role">Field Coordinator Division</p><p>Supervised participant movement, maintained order around the venue, and supported communication between the committee and participants.</p><ul class="tag-list"><li>Field coordination</li><li>Communication</li></ul></div>
                     </article>
                     <article class="experience-item reveal">
-                        <div class="experience-media"><img src="assets/minecraft_landscape.jpg" alt="First Meet Nordbyte 2025 - Minecraft Scenic Sunrise Landscape" loading="lazy"></div>
+                        <div class="experience-index" aria-hidden="true">07</div>
                         <div class="experience-content"><div class="item-meta"><span class="mono">Aug - Sep 2025</span><span>Committee</span></div><h3>First Meet Nordbyte 2025</h3><p class="role">Field Coordinator Division</p><p>Supported event flow, participant movement, and on-site coordination to keep the program organized.</p><ul class="tag-list"><li>Event flow</li><li>Field coordination</li></ul></div>
                     </article>
+                    <article class="experience-item reveal">
+                        <div class="experience-index" aria-hidden="true">08</div>
+                        <div class="experience-content"><div class="item-meta"><span class="mono">Jul 2024</span><span>Achievement</span></div><h3>Olimpiade Sains Nasional</h3><p class="role">Second Place in Informatics at the Regency Level</p><p>Placed second in Informatics in Tanggamus Regency and advanced to the provincial round in Lampung.</p><ul class="tag-list"><li>Informatics</li><li>Problem solving</li></ul></div>
+                    </article>
+                    <article class="experience-item reveal">
+                        <div class="experience-index" aria-hidden="true">09</div>
+                        <div class="experience-content"><div class="item-meta"><span class="mono">Dec 2023 - Dec 2024</span><span>Organization</span></div><h3>Ambalan Sukanda Laksma</h3><p class="role">Customary Leader · Scout Movement</p><p>Led customary ceremonies, maintained activity procedures, and supported members in developing discipline and character.</p><ul class="tag-list"><li>Leadership</li><li>Scouting</li></ul></div>
+                    </article>
+                    <article class="experience-item reveal">
+                        <div class="experience-index" aria-hidden="true">10</div>
+                        <div class="experience-content"><div class="item-meta"><span class="mono">Sep 2023 - Feb 2024</span><span>Committee</span></div><h3>Scouting Festival 12</h3><p class="role">Event Supervisor</p><p>Monitored the event and committee work, then provided evaluations throughout the program.</p><ul class="tag-list"><li>Supervision</li><li>Evaluation</li></ul></div>
+                    </article>
+                    <article class="experience-item reveal">
+                        <div class="experience-index" aria-hidden="true">11</div>
+                        <div class="experience-content"><div class="item-meta"><span class="mono">Sep 2022 - Jan 2023</span><span>Committee</span></div><h3>Scouting Festival 11</h3><p class="role">Field Coordinator</p><p>Coordinated committee members and participants in a province-level scouting competition in Lampung.</p><ul class="tag-list"><li>Field coordination</li><li>Teamwork</li></ul></div>
+                    </article>
                 </div>
-                <a class="inline-link reveal" href="experience-archive.html">View earlier experience <i data-lucide="arrow-up-right"></i></a>
             </section>
 
-            <section class="section container" id="skills">
-                <header class="section-header reveal"><p class="section-label">Skills</p><h2>Tools I work with.</h2></header>
-                <div class="skill-grid reveal">
-                    <article><i data-lucide="code-2"></i><h3>Development</h3><p>JavaScript, PHP, Python, C++, HTML, CSS</p></article>
-                    <article><i data-lucide="layers-3"></i><h3>Web</h3><p>Laravel, Tailwind CSS, Bootstrap, responsive interface</p></article>
-                    <article><i data-lucide="database"></i><h3>Data &amp; tools</h3><p>MySQL, Git, GitHub, Figma, VS Code</p></article>
-                    <article><i data-lucide="users-round"></i><h3>Working skills</h3><p>Leadership, problem solving, collaboration, adaptability</p></article>
-                </div>
+            <section class="section container" id="skills" aria-labelledby="stackTitle">
+                <header class="section-header reveal"><p class="section-label">Stack</p><h2 id="stackTitle">What I Build With</h2></header>
+                <div class="stack-layout reveal" id="stackLayout"></div>
+                <noscript><p class="stack-noscript">Enable JavaScript to view the stack.</p></noscript>
             </section>
 
             <section class="section container" id="projects">
-                <header class="section-header reveal"><p class="section-label">Selected project</p><h2>A system I have built.</h2></header>
+                <header class="section-header reveal"><p class="section-label">Projects</p><h2>See my work on GitHub.</h2></header>
                 <article class="project-panel reveal">
-                    <a class="project-image" href="https://aviona.antonique.web.id/" target="_blank" rel="noopener noreferrer"><img src="assets/aviona.png" alt="Dashboard Aviona Sync" loading="lazy"><span><i data-lucide="arrow-up-right"></i></span></a>
-                    <div class="project-copy"><span class="mono">Web application</span><h3>Aviona Sync</h3><p>An academic assistant that brings Google Classroom tasks, Calendar events, and Telegram reminders into one workflow.</p><div class="project-details"><div><span>Problem</span><p>Assignments and deadlines are spread across multiple services.</p></div><div><span>Contribution</span><p>Backend development, API integration, data flow, and automation.</p></div></div><ul class="tag-list"><li>Laravel</li><li>MySQL</li><li>Google APIs</li><li>Telegram Bot</li></ul><div class="button-row"><a class="primary-button" href="https://aviona.antonique.web.id/" target="_blank" rel="noopener noreferrer">Live demo <i data-lucide="arrow-up-right"></i></a><button class="secondary-button" id="projectDetailButton" type="button">Technical details</button></div></div>
+                    <div class="project-copy">
+                        <span class="mono">github.com/pangestuanton</span>
+                        <h3>Explore the repositories.</h3>
+                        <p>Web applications, automation tools, and learning projects are published on my GitHub profile.</p>
+                        <div class="button-row"><a class="primary-button" href="https://github.com/pangestuanton" target="_blank" rel="noopener noreferrer">View GitHub <i data-lucide="arrow-up-right"></i></a></div>
+                    </div>
                 </article>
             </section>
 
@@ -209,13 +230,11 @@
         <button class="back-to-top" type="button" aria-label="Back to top"><i data-lucide="arrow-up"></i></button>
     </div>
 
-    <dialog id="projectDialog" class="project-dialog" aria-labelledby="dialogTitle">
-        <div class="dialog-bar"><span class="mono">Aviona Sync details</span><button class="icon-button" id="dialogClose" type="button" aria-label="Close"><i data-lucide="x"></i></button></div>
-        <div class="dialog-body"><h2 id="dialogTitle">How Aviona Sync works</h2><p class="lead">Aviona Sync retrieves assignment data, stores it in a structured format, and sends schedules and reminders through services students already use.</p><div class="dialog-grid"><article><i data-lucide="key-round"></i><h3>Authentication</h3><p>Google OAuth 2.0 handles authentication and token management.</p></article><article><i data-lucide="refresh-cw"></i><h3>Synchronization</h3><p>Scheduled jobs retrieve updates from Classroom and Calendar.</p></article><article><i data-lucide="bell"></i><h3>Notification</h3><p>The Telegram Bot sends automated summaries and reminders.</p></article><article><i data-lucide="database"></i><h3>Storage</h3><p>MySQL stores users, assignments, statuses, and schedules.</p></article></div></div>
-    </dialog>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <script src="js/config.js"></script>
-    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+    <script src="js/stack-config.js"></script>
+    <script src="js/stack.js"></script>
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" integrity="sha384-uTYyvsSSUZeaPhb5RbKlQa0zY/WpX/QHfvg2mczXyBQOpkWPEDy9lczyp+w7SKXu" crossorigin="anonymous"></script>
     <script src="js/script.js"></script>
     <script type="importmap">{"imports":{"three":"./js/vendor/three.module.min.js"}}</script>
     <script type="module" src="js/workspace/workspace.js"></script>

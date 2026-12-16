@@ -6,14 +6,19 @@ import { UNIT, voxelMesh } from './voxel.js';
 // arms are individual groups so they can animate subtly (breathing, typing,
 // head glances, posture shifts). Torso, arms and head share one waist pivot
 // so the upper body moves as a connected whole.
+/**
+ * @param {import('./build.js').SceneContext} ctx
+ */
 export function buildCharacter(ctx) {
-    const { builder, mat, addInteractive, animated } = ctx;
+    const { mat, addInteractive, animated } = ctx;
+    const builder = /** @type {import('./voxel.js').VoxelBuilder} */ (ctx.builder);
 
     // Character sits on the chair, facing -Z (toward the monitors).
     const cx = -9;
     const cz = -4;
 
     // ---- static body (batched) ----
+    /** @param {string} key @param {number} lx @param {number} ly @param {number} lz @param {number} w @param {number} h @param {number} d */
     const body = (key, lx, ly, lz, w, h, d) => builder.add(key, cx + lx, ly, cz + lz, w, h, d);
 
     // Pelvis / hips (pants) stay in the static batch; everything above the
@@ -23,6 +28,7 @@ export function buildCharacter(ctx) {
     // ---- torso (animated waist pivot) ----
     const torso = new THREE.Group();
     torso.position.set(cx * UNIT, 12 * UNIT, cz * UNIT);
+    /** @param {string} key @param {number} lx @param {number} ly @param {number} lz @param {number} [w] @param {number} [hh] @param {number} [d] */
     const t = (key, lx, ly, lz, w = 1, hh = 1, d = 1) => torso.add(voxelMesh(THREE, mat(key), lx, ly, lz, w, hh, d));
     // Torso: flannel shirt with plaid accents (grid Y now relative to the waist).
     t('shirt', -3, 0, -2, 6, 9, 4);
@@ -46,6 +52,7 @@ export function buildCharacter(ctx) {
     // ---- head (animated group, parented to the torso pivot) ----
     const head = new THREE.Group();
     head.position.set(0, 10 * UNIT, 0); // was grid Y 22; torso pivot sits at grid Y 12
+    /** @param {string} key @param {number} lx @param {number} ly @param {number} lz @param {number} [w] @param {number} [hh] @param {number} [d] */
     const h = (key, lx, ly, lz, w = 1, hh = 1, d = 1) => head.add(voxelMesh(THREE, mat(key), lx, ly, lz, w, hh, d));
     // Skull.
     h('skin', -2, 0, -2, 5, 5, 5);

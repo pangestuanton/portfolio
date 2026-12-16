@@ -26,6 +26,7 @@
             document.documentElement.dataset.theme = dark ? 'dark' : 'light';
         })();
     </script>
+    <link rel="stylesheet" href="/css/tokens.css">
     <link rel="stylesheet" href="/css/styles.css">
     <link rel="stylesheet" href="/css/interactions.css">
     <link rel="stylesheet" href="/schedule/styles.css">
@@ -63,7 +64,7 @@
                     <noscript><div class="study-fallback">Ilustrasi belajar bersama membutuhkan JavaScript.</div></noscript>
                     <div class="study-fallback" id="studyFallback" hidden></div>
                 </div>
-                <p class="study-hint">Seret untuk memutar · <span>Pangestu Anton</span> di kiri, <span>Aura Leviona</span> di kanan</p>
+                <p class="study-hint">Seret untuk memutar · <span>Pangestu Anton</span> di kiri, <span>Aura Leviona</span> di kanan · Alt + gulir untuk zoom</p>
             </div>
         </header>
 
@@ -87,9 +88,12 @@
         </section>
     </main>
 
-    <footer class="container"><span>© 2026 Pangestu Anton Widodo</span><a href="#top">Kembali ke atas <i data-lucide="arrow-up" aria-hidden="true"></i></a></footer>
+    <footer class="container">
+        <span>© 2026 Pangestu Anton Widodo</span>
+        <a href="#top">Kembali ke atas <i data-lucide="arrow-up" aria-hidden="true"></i></a>
+    </footer>
 
-    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" integrity="sha384-uTYyvsSSUZeaPhb5RbKlQa0zY/WpX/QHfvg2mczXyBQOpkWPEDy9lczyp+w7SKXu" crossorigin="anonymous" defer></script>
     <script src="/js/script.js" defer></script>
     <script type="importmap">{"imports":{"three":"/js/vendor/three.module.min.js"}}</script>
     <script type="module" src="/schedule/study/study.mjs"></script>

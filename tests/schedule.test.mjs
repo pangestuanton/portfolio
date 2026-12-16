@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { schedules } from '../schedule/data.mjs';
-import { days, displayDate, displayTime, durationLabel, findConflicts, jakartaClock, jakartaWeek, liveSessions, minuteLabel, sessionsForDay, sharedBreaks } from '../schedule/utils.mjs';
+import { schedules } from '../schedule/data.ts';
+import { days, displayDate, displayTime, durationLabel, findConflicts, jakartaClock, jakartaWeek, liveSessions, minuteLabel, sessionsForDay, sharedBreaks } from '../schedule/utils.ts';
 
 test('data contains 11 ITERA sessions and 7 UNILA sessions with valid unique slots', () => {
     assert.equal(schedules.itera.sessions.length, 11);
@@ -135,7 +135,7 @@ test('live clock uses WIB and represents midnight as 00:00', () => {
     assert.equal(jakartaClock(new Date('2026-11-16T02:20:00Z')).minute, 560);
 });
 
-test('schedule stays hidden from portfolio and sitemap, with explicit direct Vercel routes', () => {
+test('schedule stays hidden from sitemap, with explicit direct Vercel routes', () => {
     const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
     assert.doesNotMatch(read('../index.html'), /href=["'][^"']*schedule/);
     assert.doesNotMatch(read('../sitemap.xml'), /\/schedule/);

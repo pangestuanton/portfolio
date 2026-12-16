@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /assets/moments/
 
 Sitemap: https://antonique.web.id/sitemap.xml

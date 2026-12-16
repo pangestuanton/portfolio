@@ -157,7 +157,9 @@ export const PALETTES = {
     },
 };
 
+/** @param {keyof typeof PALETTES.light} key @param {boolean} dark */
+/** @param {string} key @param {boolean} dark @returns {number} */
 export function colorFor(key, dark) {
-    const table = PALETTES[dark ? 'dark' : 'light'];
+    const table = /** @type {Record<string, number>} */ (PALETTES[dark ? 'dark' : 'light']);
     return table[key] ?? 0xff00ff;
 }

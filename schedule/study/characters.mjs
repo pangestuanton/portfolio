@@ -5,11 +5,33 @@ import { UNIT, voxelMesh } from '../../js/workspace/voxel.js';
 // tee, dark pants. Aura: black hijab with a small face opening, dusty-blue
 // floral blouse, dark skirt. Static body voxels go into the shared batch via
 // ctx.box; heads and forearms are small groups so typing/head sway can animate.
+/**
+ * @typedef {Object} StudyCharacters
+ * @property {import('three').Group[]} [heads]
+ * @property {import('three').Group[]} [forearms]
+ */
+/**
+ * @typedef {Object} StudyCharactersContext
+ * @property {(key: string, x: number, y: number, z: number, w: number, h: number, d: number) => void} box
+ * @property {(key: string) => import('three').Material} mat
+ * @property {Partial<StudyCharacters>} animated
+ * @property {import('three').Object3D} sceneGroup
+ */
+/**
+ * @param {StudyCharactersContext} ctx
+ */
 export function buildStudyCharacters(ctx) {
     const { box, mat, animated, sceneGroup } = ctx;
+    /** @type {import('three').Group[]} */
     const heads = [];
+    /** @type {import('three').Group[]} */
     const forearms = [];
 
+    /**
+     * @param {number} cx
+     * @param {number} cz
+     * @param {{clothing: string, bottom: string, skin: string, hairMode: 'hijab' | 'curly'}} options
+     */
     const seatedFigure = (cx, cz, { clothing, bottom, skin, hairMode }) => {
         // pelvis + torso
         box(bottom, cx - 3, 9, cz - 2, 6, 3, 4);
@@ -25,7 +47,7 @@ export function buildStudyCharacters(ctx) {
         // head group (animated)
         const head = new THREE.Group();
         head.position.set(cx * UNIT, 21 * UNIT, cz * UNIT);
-        const add = (key, lx, ly, lz, w = 1, h = 1, d = 1) => {
+        const add = (/** @type {string} */ key, /** @type {number} */ lx, /** @type {number} */ ly, /** @type {number} */ lz, /** @type {number} */ w = 1, /** @type {number} */ h = 1, /** @type {number} */ d = 1) => {
             const mesh = voxelMesh(THREE, mat(key), lx, ly, lz, w, h, d);
             head.add(mesh);
             return mesh;

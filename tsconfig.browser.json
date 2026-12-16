@@ -1,0 +1,26 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": [],
+    "strict": true,
+    "noEmit": true,
+    "allowJs": true,
+    "checkJs": true,
+    "allowImportingTsExtensions": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true
+  },
+  "include": [
+    "js/**/*.js",
+    "schedule/**/*.mjs",
+    "love/**/*.js"
+  ],
+  "exclude": [
+    "js/vendor/OrbitControls.js",
+    "js/vendor/three.module.min.js",
+    "js/vendor/*.d.ts"
+  ]
+}

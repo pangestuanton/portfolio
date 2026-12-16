@@ -1,25 +1,4 @@
-import * as THREE from 'three';
-
-function makeCanvas(width, height, draw, { crisp = false } = {}) {
-    const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
-    const ctx = canvas.getContext('2d');
-    ctx.imageSmoothingEnabled = !crisp;
-    draw(ctx, width, height);
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    if (crisp) {
-        texture.minFilter = THREE.NearestFilter;
-        texture.magFilter = THREE.NearestFilter;
-        texture.generateMipmaps = false;
-    } else {
-        texture.minFilter = THREE.LinearFilter;
-        texture.magFilter = THREE.LinearFilter;
-    }
-    texture.needsUpdate = true;
-    return texture;
-}
+import { makeCanvas } from './canvas-texture.js';
 
 const MONO = '11px "IBM Plex Mono", Menlo, Consolas, monospace';
 

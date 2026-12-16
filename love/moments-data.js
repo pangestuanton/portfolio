@@ -1,5 +1,9 @@
 // Data momen cadangan (fallback jika dibuka langsung via file:// protocol tanpa web server)
-window.MOMENTS_DATA = [
+/** @typedef {{id: string, title: string, location: string, year: string, date?: string, description: string, image: string, alt?: string, driveUrl?: string, drivePreview?: string}} Moment */
+/** @type {Window & {MOMENTS_DATA?: Moment[]}} */
+const host = window;
+
+host.MOMENTS_DATA = [
   {
     "id": "1",
     "title": "Graduation Day",

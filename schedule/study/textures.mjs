@@ -1,25 +1,4 @@
-import * as THREE from 'three';
-
-function makeCanvas(width, height, draw, { crisp = false } = {}) {
-    const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
-    const ctx = canvas.getContext('2d');
-    ctx.imageSmoothingEnabled = !crisp;
-    draw(ctx, width, height);
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    if (crisp) {
-        texture.minFilter = THREE.NearestFilter;
-        texture.magFilter = THREE.NearestFilter;
-        texture.generateMipmaps = false;
-    } else {
-        texture.minFilter = THREE.LinearFilter;
-        texture.magFilter = THREE.LinearFilter;
-    }
-    texture.needsUpdate = true;
-    return texture;
-}
+import { makeCanvas } from '../../js/workspace/canvas-texture.js';
 
 // Warm wooden plank floor for the study platform.
 export function makeWoodTexture() {
@@ -51,6 +30,7 @@ export function makePaperTexture() {
         ctx.fillStyle = '#806b59';
         ctx.font = '600 11px Inter, sans-serif';
         ctx.fillText('catatan belajar', 14, 18);
+        /** @param {number} y @param {number} len @param {string} color */
         const line = (y, len, color) => {
             ctx.fillStyle = color;
             ctx.fillRect(26, y, len, 8);
@@ -124,6 +104,7 @@ export function makeNotebookTexture() {
     return makeCanvas(96, 128, (ctx, w, h) => {
         ctx.fillStyle = '#93aabe';
         ctx.fillRect(0, 0, w, h);
+        /** @param {number} x @param {number} y */
         const flower = (x, y) => {
             ctx.fillStyle = '#e5c3bf';
             ctx.fillRect(x - 3, y - 6, 5, 5);

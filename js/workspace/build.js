@@ -11,9 +11,58 @@ import {
 } from './textures.js';
 import { buildCharacter } from './character.js';
 
+/**
+ * @typedef {Object} ScreenRef
+ * @property {import('three').MeshBasicMaterial} material
+ * @property {import('three').Texture[]} textures
+ */
+/**
+ * @typedef {Object} WindowRef
+ * @property {import('three').Mesh} mesh
+ * @property {import('three').MeshBasicMaterial} material
+ */
+/**
+ * @typedef {Object} SceneRefs
+ * @property {ScreenRef[]} codeScreens
+ * @property {import('three').Mesh} cursor
+ * @property {import('three').Mesh<import('three').BufferGeometry, import('three').MeshBasicMaterial>[]} steam
+ * @property {import('three').Mesh[]} routerLeds
+ * @property {{minuteHand: import('three').Group, hourHand: import('three').Group}} clock
+ * @property {import('three').PointLight} lampLight
+ * @property {import('three').PointLight} monitorLight
+ * @property {WindowRef} skyDay
+ * @property {WindowRef} skyNight
+ * @property {WindowRef} sun
+ * @property {WindowRef} moon
+ */
+/**
+ * @typedef {Object} Hitbox
+ * @property {string} id
+ * @property {string} label
+ * @property {string} target
+ * @property {number} x
+ * @property {number} y
+ * @property {number} z
+ * @property {number} w
+ * @property {number} h
+ * @property {number} d
+ */
+/**
+ * @typedef {Object} SceneContext
+ * @property {typeof import('three')} THREE
+ * @property {(key: string) => import('three').MeshLambertMaterial} mat
+ * @property {(key: string) => import('three').MeshBasicMaterial} basic
+ * @property {import('./voxel.js').VoxelBuilder} [builder]
+ * @property {(hitbox: Hitbox) => void} addInteractive
+ * @property {Record<string, import('./character-animation.js').Character>} animated
+ * @property {import('three').Group} sceneGroup
+ * @property {Array<{dispose?: () => void}>} dispose
+ */
+
 // Builds the complete diorama into ctx.sceneGroup. Static voxels are batched
 // through ctx.builder; interactive hitboxes are registered via ctx.addInteractive.
 // Returns references the controller needs for animation, theme sync and cleanup.
+/** @param {SceneContext} ctx @returns {SceneRefs} */
 export function buildScene(ctx) {
     const { mat, basic, addInteractive, sceneGroup, dispose } = ctx;
     const builder = new VoxelBuilder(THREE, ctx.mat);
@@ -92,11 +141,17 @@ export function buildScene(ctx) {
     builder.box('woodDark', -24, 0, -20, 26, 15, 1); // back panel
 
     // ---- screens ----
+    /** @param {import('three').Texture} tex */
     const screenMaterial = (tex) => {
         const material = new THREE.MeshBasicMaterial({ map: tex });
         dispose.push(material);
         return material;
     };
+    /**
+     * @param {import('three').Texture} tex
+     * @param {number} cx @param {number} cy @param {number} cz
+     * @param {number} w @param {number} h
+     */
     const addScreen = (tex, cx, cy, cz, w, h) => {
         const plane = new THREE.Mesh(new THREE.PlaneGeometry(w * UNIT, h * UNIT), screenMaterial(tex));
         plane.position.set(cx * UNIT, cy * UNIT, cz * UNIT);
@@ -260,6 +315,7 @@ export function buildScene(ctx) {
     // ---- soft contact shadows ----
     const shadowMat = new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false });
     dispose.push(shadowMat);
+    /** @param {number} cx @param {number} cz @param {number} w @param {number} d */
     const addShadow = (cx, cz, w, d) => {
         const shadow = new THREE.Mesh(new THREE.PlaneGeometry(w * UNIT, d * UNIT), shadowMat);
         shadow.rotation.x = -Math.PI / 2;

@@ -1,5 +1,5 @@
-import { schedules } from './data.mjs';
-import { days, displayDate, displayTime, durationLabel, findConflicts, jakartaClock, jakartaWeek, liveSessions, minuteLabel, minutes, sessionsForDay, sharedBreaks } from './utils.mjs';
+import { schedules } from './data.ts';
+import { days, displayDate, displayTime, durationLabel, findConflicts, jakartaClock, jakartaWeek, liveSessions, minuteLabel, minutes, sessionsForDay, sharedBreaks } from './utils.ts';
 
 /** @param {string} id */
 function required(id) {
@@ -55,7 +55,7 @@ const details = required('sessionDetails');
 /** @type {HTMLButtonElement | null} */
 let sessionTrigger = null;
 
-/** @param {import('./data.mjs').Session} session */
+/** @param {import('./data.ts').Session} session */
 const courseTitle = session => session.courses.join(' + ');
 /** @param {ReturnType<typeof findConflicts>[number]} pair */
 const conflictText = pair => `${courseTitle(pair.a)} dan ${courseTitle(pair.b)} bertumpang tindih pada ${displayTime(pair.start)}-${displayTime(pair.end)} WIB (${pair.duration} menit).`;
@@ -122,7 +122,7 @@ function renderSharedTime() {
     }));
 }
 
-/** @param {import('./data.mjs').Session} session @param {boolean} conflict */
+/** @param {import('./data.ts').Session} session @param {boolean} conflict */
 function sessionCard(session, conflict) {
     const showClass = !schedules[state.campus].className;
     const card = el('button', 'session-card');
@@ -251,7 +251,7 @@ function selectDay(day, scrollToDay = true) {
     }
 }
 
-/** @param {import('./data.mjs').Session} session @param {HTMLButtonElement} trigger */
+/** @param {import('./data.ts').Session} session @param {HTMLButtonElement} trigger */
 function openSession(session, trigger) {
     sessionTrigger = trigger;
     const schedule = schedules[state.campus];

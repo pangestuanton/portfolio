@@ -1,6 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "node scripts/build-public.mjs",
+  "outputDirectory": "dist",
+  "cleanUrls": true,
   "rewrites": [
+    { "source": "/love", "destination": "/love/index.html" },
+    { "source": "/love/", "destination": "/love/index.html" },
     { "source": "/schedule", "destination": "/schedule/index.html" },
     { "source": "/schedule/", "destination": "/schedule/index.html" }
   ]

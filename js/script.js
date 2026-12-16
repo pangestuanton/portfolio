@@ -169,10 +169,11 @@ document.addEventListener('DOMContentLoaded', () => {
     // stagger when revealed. The accessible name stays intact (aria-label on
     // the heading, aria-hidden spans), and the split never runs under
     // reduced motion or without a reveal observer.
+    /** @param {Element} element */
     const splitWords = (element) => {
-        if (!(element instanceof HTMLElement) || element.dataset.textSplit) return;
+        if (!(element instanceof HTMLElement) || element.hasAttribute('data-text-split') || element.childElementCount) return;
         const text = element.textContent?.trim();
-        if (!text || element.querySelector('a, button, img, svg')) return;
+        if (!text) return;
         element.dataset.textSplit = '';
         element.setAttribute('aria-label', text);
         element.textContent = '';
@@ -228,20 +229,12 @@ document.addEventListener('DOMContentLoaded', () => {
             if (revealObserver && !motion.matches) revealObserver.observe(item);
             else item.classList.add('is-visible');
         });
-        // Stagger sibling reveals (experience entries, skill cards) and the
-        // cards inside a reveal container so groups arrive as a soft cascade.
-        scope.querySelectorAll('.skill-grid article').forEach((card, index) => {
-            if (card instanceof HTMLElement) {
-                card.classList.add('reveal');
-                card.style.setProperty('--reveal-delay', `${index * 70}ms`);
-                if (revealObserver && !motion.matches) revealObserver.observe(card);
-                else card.classList.add('is-visible');
-            }
-        });
-        scope.querySelectorAll('.experience-list .reveal, .skill-grid.reveal').forEach(group => {
-            const items = [...group.parentElement?.children || []].filter(child =>
-                child instanceof HTMLElement && child.classList.contains('reveal'));
-            items.forEach((sibling, index) => sibling.style.setProperty('--reveal-delay', `${index * 70}ms`));
+        // Stagger sibling reveals (experience entries) and the groups
+        // inside a reveal container so groups arrive as a soft cascade.
+        scope.querySelectorAll('.experience-list .reveal').forEach(group => {
+            group.parentElement?.querySelectorAll(':scope > .reveal').forEach((sibling, index) => {
+                if (sibling instanceof HTMLElement) sibling.style.setProperty('--reveal-delay', `${index * 70}ms`);
+            });
         });
         if (enter) scope.querySelectorAll('.session-card, .card').forEach((card, index) => {
             if (card instanceof HTMLElement) animateIn(card, Math.min(index, 4) * 24);
@@ -297,31 +290,19 @@ document.addEventListener('DOMContentLoaded', () => {
         finePointer.addEventListener?.('change', resetTilt);
     });
 
+    // Touch screens toggle the grayscale state on tap; mouse hover lives in CSS.
+    const heroPhoto = document.querySelector('.hero-photo img');
+    heroPhoto?.addEventListener('click', () => {
+        if (finePointer.matches) return;
+        heroPhoto.classList.toggle('is-touched');
+    });
+
     const dialogs = [...document.querySelectorAll('dialog')];
     if ('MutationObserver' in window && dialogs.length) {
         const observer = new MutationObserver(records => records.forEach(record => {
             if (record.target instanceof HTMLDialogElement && record.target.open) animateIn(record.target);
         }));
         dialogs.forEach(dialog => observer.observe(dialog, { attributes: true, attributeFilter: ['open'] }));
-    }
-    const dialog = document.getElementById('projectDialog');
-    const dialogButton = document.getElementById('projectDetailButton');
-    const dialogClose = document.getElementById('dialogClose');
-    if (dialog instanceof HTMLDialogElement) {
-        dialogButton?.addEventListener('click', () => {
-            dialog.showModal();
-            document.body.classList.add('dialog-open');
-            dialogClose?.focus();
-        });
-        dialogClose?.addEventListener('click', () => dialog.close());
-        dialog.addEventListener('click', event => {
-            const bounds = dialog.getBoundingClientRect();
-            if (event.target === dialog && (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom)) dialog.close();
-        });
-        dialog.addEventListener('close', () => {
-            document.body.classList.remove('dialog-open');
-            dialogButton?.focus({ preventScroll: true });
-        });
     }
     const pixelScene = document.getElementById('pixelScene');
     const pixelReplay = document.getElementById('pixelReplay');

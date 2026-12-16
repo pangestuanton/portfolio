@@ -1,0 +1,24 @@
+{
+  "name": "antonique-web",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Personal portfolio and private archive for antonique.web.id",
+  "engines": {
+    "node": ">=22.6"
+  },
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "build": "node scripts/build-public.mjs",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.browser.json",
+    "lint": "eslint .",
+    "test": "node --test",
+    "verify": "npm run typecheck && npm run lint && npm run test"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.0",
+    "@types/three": "^0.187.0",
+    "eslint": "^10.17.0",
+    "typescript": "7.0.2"
+  }
+}

@@ -6,33 +6,49 @@
 
 const BREATH_RATE = (2 * Math.PI) / 4.2; // ~4.2s per breath cycle
 const TYPE_RATE = 9; // forearm keystroke rhythm (rad/s-ish phase)
+/** @type {[number, number]} */
 const GLANCE_INTERVAL = [3.5, 7]; // seconds between head glances
+/** @type {[number, number]} */
 const POSTURE_INTERVAL = [6, 11]; // seconds between posture adjustments
 const GLANCE_DURATION = 1.6; // seconds to turn, hold, and return
 const POSTURE_DURATION = 2.4;
 
+/** @param {number} v @param {number} min @param {number} max */
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+/** @param {number} min @param {number} max */
 const rand = (min, max) => min + Math.random() * (max - min);
+/** @param {number} t */
 const smooth = (t) => t * t * (3 - 2 * t); // smoothstep 0..1
 
 // Ease a -1..1 target into a glance: ramp out, hold, ramp back.
+/** @param {number} t */
 function glanceCurve(t) {
     if (t < 0.25) return smooth(t / 0.25);
     if (t < 0.65) return 1;
     return 1 - smooth((t - 0.65) / 0.35);
 }
 
+/**
+ * @typedef {Object} Character
+ * @property {import('three').Group | null} torso
+ * @property {import('three').Group | null} head
+ * @property {import('three').Group[]} elbows
+ */
+/** @param {Character} character */
 export function createCharacterAnimator(character) {
     const { torso, head, elbows } = character;
     let time = 0;
     let enabled = true;
+    /** @type {{t: number, yaw: number, pitch: number} | null} */
     let glance = null; // { t, yaw, pitch }
     let nextGlanceAt = rand(...GLANCE_INTERVAL);
+    /** @type {{t: number, fromPitch: number, toPitch: number, fromRoll: number, toRoll: number} | null} */
     let posture = null; // { t, fromPitch, toPitch, fromRoll, toRoll }
     let posturePitch = 0;
     let postureRoll = 0;
     let nextPostureAt = rand(...POSTURE_INTERVAL);
 
+    /** @param {number} dt */
     const update = (dt) => {
         if (!enabled || dt <= 0) return;
         time += dt;
@@ -114,7 +130,7 @@ export function createCharacterAnimator(character) {
         reset,
         pause: () => { enabled = false; },
         resume: () => { enabled = true; },
-        setEnabled: (value) => { enabled = Boolean(value); },
+        setEnabled: (/** @type {unknown} */ value) => { enabled = Boolean(value); },
         get enabled() { return enabled; },
     };
 }

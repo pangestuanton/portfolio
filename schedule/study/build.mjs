@@ -3,12 +3,35 @@ import { UNIT, VoxelBuilder, voxelMesh } from '../../js/workspace/voxel.js';
 import { makeCardsTexture, makeLoveTexture, makeNotebookTexture, makePaperTexture, makeShadowTexture, makeWoodTexture } from './textures.mjs';
 import { buildStudyCharacters } from './characters.mjs';
 
+/**
+ * @typedef {Object} StudySceneContext
+ * @property {typeof import('three')} THREE
+ * @property {(key: string) => import('three').MeshLambertMaterial} mat
+ * @property {(key: string) => import('three').MeshBasicMaterial} basic
+ * @property {import('three').Group} sceneGroup
+ * @property {Array<{dispose?: () => void}>} disposeList
+ * @property {Partial<import('./characters.mjs').StudyCharacters>} animated
+ */
+/**
+ * @typedef {Object} StudySceneRefs
+ * @property {import('three').Mesh[]} cursors
+ * @property {import('three').Mesh<import('three').BufferGeometry, import('three').MeshBasicMaterial>[]} steam
+ * @property {{minuteHand: import('three').Group, hourHand: import('three').Group}} clock
+ * @property {import('three').PointLight} lampLight
+ */
+
 // Builds the cozy two-person study diorama. Static voxels are batched through
 // one VoxelBuilder; animated pieces (heads, forearms, cursors, steam, LEDs,
 // the wall clock) are returned for the controller to animate.
+/** @param {StudySceneContext} ctx @returns {StudySceneRefs} */
 export function buildStudyScene(ctx) {
     const { mat, basic, sceneGroup, disposeList, animated } = ctx;
     const builder = new VoxelBuilder(THREE, mat);
+    /**
+     * @param {string} key
+     * @param {number} x @param {number} y @param {number} z
+     * @param {number} w @param {number} h @param {number} d
+     */
     const box = (key, x, y, z, w, h, d) => builder.box(key, x, y, z, w, h, d);
 
     const woodTex = makeWoodTexture();
@@ -81,11 +104,17 @@ export function buildStudyScene(ctx) {
     sceneGroup.add(lampLight);
 
     // ---- screens ----
+    /** @param {import('three').Texture} tex */
     const screenMaterial = (tex) => {
         const material = new THREE.MeshBasicMaterial({ map: tex });
         disposeList.push(material);
         return material;
     };
+    /**
+     * @param {import('three').Texture} tex
+     * @param {number} cx @param {number} cy @param {number} cz
+     * @param {number} w @param {number} h
+     */
     const addScreen = (tex, cx, cy, cz, w, h) => {
         const plane = new THREE.Mesh(new THREE.PlaneGeometry(w * UNIT, h * UNIT), screenMaterial(tex));
         plane.position.set(cx * UNIT, cy * UNIT, cz * UNIT);
@@ -140,6 +169,7 @@ export function buildStudyScene(ctx) {
     box('noteRose', 0, 15, -9, 2, 1, 2);
 
     // ---- two chairs ----
+    /** @param {number} cx @param {string} key */
     const chair = (cx, key) => {
         box(key, cx - 2, 8, -8, 4, 1, 4); // seat
         box(key, cx - 2, 9, -4, 4, 9, 1); // backrest
@@ -197,7 +227,7 @@ export function buildStudyScene(ctx) {
 
     // ---- blinking cursors on both laptops ----
     const cursorMat = new THREE.MeshBasicMaterial({ color: 0x33302c });
-    const makeCursor = (x) => {
+    const makeCursor = (/** @type {number} */ x) => {
         const cursor = new THREE.Mesh(new THREE.BoxGeometry(0.4 * UNIT, 1.2 * UNIT, 0.4 * UNIT), cursorMat);
         cursor.position.set(x * UNIT, 19 * UNIT, -14.1 * UNIT);
         sceneGroup.add(cursor);
@@ -223,6 +253,7 @@ export function buildStudyScene(ctx) {
     // ---- soft contact shadows ----
     const shadowMat = new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false });
     disposeList.push(shadowMat);
+    /** @param {number} cx @param {number} cz @param {number} w @param {number} d */
     const addShadow = (cx, cz, w, d) => {
         const shadow = new THREE.Mesh(new THREE.PlaneGeometry(w * UNIT, d * UNIT), shadowMat);
         shadow.rotation.x = -Math.PI / 2;

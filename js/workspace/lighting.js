@@ -3,8 +3,20 @@
 // lights, and cross-fades the window sky/sun/moon materials. Colors and
 // targets are preallocated once; per-frame updates only lerp numbers.
 
+/**
+ * @param {Object} p
+ * @param {typeof import('three')} p.THREE
+ * @param {import('./build.js').SceneRefs} p.refs
+ * @param {import('three').AmbientLight} p.ambient
+ * @param {import('three').HemisphereLight} p.hemi
+ * @param {import('three').DirectionalLight} p.dir
+ * @param {Map<string, {key: string, material: import('three').MeshLambertMaterial}>} p.lambert
+ * @param {Map<string, {key: string, material: import('three').MeshBasicMaterial}>} p.basic
+ * @param {(key: string, dark: boolean) => number} p.colorFor
+ * @param {() => string} p.accentColor
+ */
 export function createLightingController({ THREE, refs, ambient, hemi, dir, lambert, basic, colorFor, accentColor }) {
-    const smooth = (t) => t * t * (3 - 2 * t);
+    const smooth = (/** @type {number} */ t) => t * t * (3 - 2 * t);
 
     const configs = {
         light: {
@@ -22,12 +34,13 @@ export function createLightingController({ THREE, refs, ambient, hemi, dir, lamb
         hemiGround: new THREE.Color(configs.light.hemiGround),
         dir: new THREE.Color(configs.light.dirColor),
     };
-    const materialTargets = new Map(); // material -> THREE.Color target
+    /** @type {Map<import('three').Material, import('three').Color>} */
+    const materialTargets = new Map();
 
     let targets = configs.light;
     let nightBlend = 0; // 0 = day, 1 = night
 
-    const applyMaterialTheme = (dark) => {
+    const applyMaterialTheme = (/** @type {boolean} */ dark) => {
         materialTargets.clear();
         for (const { material, key } of lambert.values()) materialTargets.set(material, new THREE.Color(colorFor(key, dark)));
         for (const { material, key } of basic.values()) materialTargets.set(material, new THREE.Color(colorFor(key, dark)));
@@ -36,7 +49,7 @@ export function createLightingController({ THREE, refs, ambient, hemi, dir, lamb
     // First call snaps instantly (no cross-fade from the wrong theme);
     // later theme changes blend via the render loop's update.
     let themed = false;
-    const setTheme = (dark) => {
+    const setTheme = (/** @type {boolean} */ dark) => {
         targets = dark ? configs.dark : configs.light;
         colors.hemiSky.setHex(targets.hemiSky);
         colors.hemiGround.setHex(targets.hemiGround);
@@ -53,14 +66,15 @@ export function createLightingController({ THREE, refs, ambient, hemi, dir, lamb
             dir.color.copy(colors.dir);
             refs.lampLight.intensity = targets.lamp;
             refs.monitorLight.intensity = targets.monitor;
-            for (const { material } of materialTargets.keys()) {
-                const targetColor = materialTargets.get(material);
+            for (const mat of materialTargets.keys()) {
+                const targetColor = materialTargets.get(mat);
+                const material = /** @type {import('three').Material & {color: import('three').Color}} */ (mat);
                 if (targetColor) material.color.copy(targetColor);
             }
         }
     };
 
-    const update = (dt) => {
+    const update = (/** @type {number} */ dt) => {
         const alpha = 1 - Math.exp(-dt * 6);
         ambient.intensity += (targets.ambient - ambient.intensity) * alpha;
         hemi.intensity += (targets.hemi - hemi.intensity) * alpha;
@@ -73,7 +87,10 @@ export function createLightingController({ THREE, refs, ambient, hemi, dir, lamb
 
         // Materials ease to the active palette (also covers the sky/sun/moon
         // albedo swap); the night blend then cross-fades the window meshes.
-        for (const [material, targetColor] of materialTargets) material.color.lerp(targetColor, alpha);
+        for (const [material, targetColor] of materialTargets) {
+            const mat = /** @type {import('three').Material & {color: import('three').Color}} */ (material);
+            mat.color.lerp(targetColor, alpha);
+        }
         nightBlend += (targets.night - nightBlend) * alpha;
         const b = smooth(Math.min(1, Math.max(0, nightBlend)));
         const skyDay = refs.skyDay;

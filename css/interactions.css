@@ -1,9 +1,8 @@
-/* Shared interaction polish; all colors inherit the existing page tokens. */
-.reading-progress { position: fixed; z-index: 100; inset: 0 0 auto; height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: left; pointer-events: none; }
+/* Shared interaction polish; all colors inherit the tokens from css/tokens.css. */
+.reading-progress { position: fixed; z-index: var(--z-toast); inset: 0 0 auto; height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: left; pointer-events: none; }
 .desktop-nav a[aria-current='location'], .mobile-menu a[aria-current='location'] { color: var(--accent); background: var(--surface-muted); }
-.reveal { opacity: 1; transform: none; transition: opacity .55s ease, transform .55s ease; }
+.reveal { opacity: 1; transform: none; transition: opacity .55s ease, transform .55s ease; transition-delay: var(--reveal-delay, 0ms); }
 html[data-reveal-ready] .reveal:not(.is-visible) { opacity: 0; transform: translateY(14px); }
-.reveal { transition-delay: var(--reveal-delay, 0ms); }
 
 /* Word-level heading reveal: words rise in sequence while the heading's
    accessible name stays intact. Hidden only when the observer is ready. */
@@ -16,7 +15,6 @@ html[data-reveal-ready] .reveal:not(.is-visible) .text-word {
     transition: opacity .5s ease var(--word-delay, 0ms), transform .5s cubic-bezier(.2, .7, .3, 1) var(--word-delay, 0ms);
 }
 html { scroll-padding-top: 90px; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 dialog { overscroll-behavior: contain; }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     [data-tilt] { transform: perspective(1000px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)); transition: transform .35s ease; }
@@ -24,6 +22,8 @@ dialog { overscroll-behavior: contain; }
 }
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
+    *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition-duration: .01ms !important; }
     html[data-reveal-ready] .reveal:not(.is-visible) { opacity: 1; transform: none; }
     .reveal .text-word { opacity: 1; transform: none; }
+    .reveal { opacity: 1; transform: none; }
 }

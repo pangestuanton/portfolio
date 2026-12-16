@@ -1,15 +1,17 @@
 import { colorFor } from './palette.js';
 import { createCharacterAnimator } from './character-animation.js';
 import { createLightingController } from './lighting.js';
-
-const UNIT = 0.05;
+import { createMaterialMaps } from './material-maps.js';
+import { frameOrthographic } from './scene-camera.js';
+import { allowPageScroll, mountScene } from './scene-lifecycle.js';
+import { UNIT, voxelBox3 } from './voxel.js';
 
 // Lazy-loads Three.js (vendored locally) and the scene builder only when the
 // workspace is near the viewport, then owns rendering, camera, lighting, theme
 // sync, interaction and cleanup for the voxel diorama.
 (() => {
     const stage = document.getElementById('workspaceStage');
-    const canvas = document.getElementById('workspaceCanvas');
+    const canvas = /** @type {HTMLCanvasElement | null} */ (document.getElementById('workspaceCanvas'));
     const tooltip = document.getElementById('workspaceTooltip');
     const fallback = document.getElementById('workspaceFallback');
     if (!stage || !canvas) return;
@@ -19,23 +21,22 @@ const UNIT = 0.05;
     const webglAvailable = () => {
         try {
             const test = document.createElement('canvas');
-            return !!(test.getContext('webgl2') || test.getContext('webgl') || test.getContext('experimental-webgl'));
+            return Boolean(test.getContext('webgl2'));
         } catch {
             return false;
         }
     };
 
-    const showFallback = (message) => {
+    const showFallback = (/** @type {string} */ message) => {
         canvas.hidden = true;
         if (fallback) { fallback.hidden = false; fallback.textContent = message; }
     };
 
-    let started = false;
-    let dispose = null;
-
-    const init = async () => {
-        if (started) return;
-        started = true;
+    if (!('IntersectionObserver' in window) || !('ResizeObserver' in window)) {
+        showFallback('The 3D workspace could not be loaded.');
+        return;
+    }
+    mountScene(stage, async signal => {
         if (!webglAvailable()) {
             showFallback('Your browser does not support WebGL, so the interactive workspace cannot be shown.');
             return;
@@ -44,28 +45,28 @@ const UNIT = 0.05;
             const THREE = await import('three');
             const { OrbitControls } = await import('../vendor/OrbitControls.js');
             const { buildScene } = await import('./build.js');
-            dispose = createWorkspace({ THREE, OrbitControls, buildScene, canvas, tooltip, motion });
+            if (signal.aborted) return;
+            return createWorkspace({ THREE, OrbitControls, buildScene, canvas, tooltip, motion, signal });
         } catch (error) {
             showFallback('The 3D workspace could not be loaded.');
             if (window.console) console.warn('[workspace] init failed:', error);
         }
-    };
-
-    if ('IntersectionObserver' in window) {
-        const loader = new IntersectionObserver((entries) => {
-            if (entries.some((entry) => entry.isIntersecting)) { loader.disconnect(); init(); }
-        }, { rootMargin: '320px 0px' });
-        loader.observe(stage);
-    } else {
-        init();
-    }
-
-    window.addEventListener('pagehide', () => { if (dispose) dispose(); }, { once: true });
+    });
 })();
 
-function createWorkspace({ THREE, OrbitControls, buildScene, canvas, tooltip, motion }) {
-    const frame = canvas.parentElement;
-    const stage = frame.parentElement;
+/**
+ * @param {Object} p
+ * @param {typeof import('three')} p.THREE
+ * @param {typeof import('../vendor/OrbitControls.js').OrbitControls} p.OrbitControls
+ * @param {(ctx: import('./build.js').SceneContext) => import('./build.js').SceneRefs} p.buildScene
+ * @param {HTMLCanvasElement} p.canvas
+ * @param {HTMLElement | null} p.tooltip
+ * @param {MediaQueryList} p.motion
+ * @param {AbortSignal} p.signal
+ */
+function createWorkspace({ THREE, OrbitControls, buildScene, canvas, tooltip, motion, signal }) {
+    /** @type {HTMLElement} */
+    const frame = /** @type {HTMLElement} */ (canvas.parentElement);
     const root = document.documentElement;
 
     // ---- renderer ----
@@ -78,29 +79,27 @@ function createWorkspace({ THREE, OrbitControls, buildScene, canvas, tooltip, mo
     scene.add(sceneGroup);
 
     // ---- materials (shared by color key) ----
-    const lambert = new Map();
-    const basic = new Map();
-    const mat = (key) => {
-        if (!lambert.has(key)) lambert.set(key, { key, material: new THREE.MeshLambertMaterial({ color: colorFor(key, false) }) });
-        return lambert.get(key).material;
-    };
-    const basicMat = (key) => {
-        if (!basic.has(key)) basic.set(key, { key, material: new THREE.MeshBasicMaterial({ color: colorFor(key, false) }) });
-        return basic.get(key).material;
-    };
+    const { lambert, basic, mat, basicMat } = createMaterialMaps(colorFor);
 
     // ---- interaction registry ----
+    /** @type {{id: string, label: string, target: string, box: import('three').Box3, center: import('three').Vector3}[]} */
     const interactives = [];
+    /**
+     * @param {Object} hitbox
+     * @param {string} hitbox.id
+     * @param {string} hitbox.label
+     * @param {string} hitbox.target
+     * @param {number} hitbox.x @param {number} hitbox.y @param {number} hitbox.z
+     * @param {number} hitbox.w @param {number} hitbox.h @param {number} hitbox.d
+     */
     const addInteractive = ({ id, label, target, x, y, z, w, h, d }) => {
-        const box = new THREE.Box3(
-            new THREE.Vector3(x * UNIT, y * UNIT, z * UNIT),
-            new THREE.Vector3((x + w) * UNIT, (y + h) * UNIT, (z + d) * UNIT),
-        );
+        const box = voxelBox3(x, y, z, w, h, d);
         interactives.push({ id, label, target, box, center: box.getCenter(new THREE.Vector3()) });
     };
 
     // ---- build scene ----
-    const animated = {};
+    const animated = /** @type {Record<string, import('./character-animation.js').Character>} */ ({});
+    /** @type {Array<{dispose?: () => void}>} */
     const disposeList = [];
     const ctx = { THREE, mat, basic: basicMat, addInteractive, animated, sceneGroup, dispose: disposeList };
     const refs = buildScene(ctx);
@@ -123,85 +122,9 @@ function createWorkspace({ THREE, OrbitControls, buildScene, canvas, tooltip, mo
     scene.add(highlight);
 
     // ---- camera ----
-    // Box3.setFromObject skips InstancedMesh instances, so each instance's
-    // exact axis-aligned box must be unioned in to frame the room correctly.
-    const bounds = new THREE.Box3().setFromObject(sceneGroup);
-    const instanceMatrix = new THREE.Matrix4();
-    const instanceCorner = new THREE.Vector3();
-    sceneGroup.traverse((obj) => {
-        if (!obj.isInstancedMesh) return;
-        if (!obj.geometry.boundingBox) obj.geometry.computeBoundingBox();
-        const gmin = obj.geometry.boundingBox.min;
-        const gmax = obj.geometry.boundingBox.max;
-        for (let i = 0; i < obj.count; i += 1) {
-            obj.getMatrixAt(i, instanceMatrix);
-            for (let c = 0; c < 8; c += 1) {
-                instanceCorner.set(
-                    (c & 1) ? gmax.x : gmin.x,
-                    (c & 2) ? gmax.y : gmin.y,
-                    (c & 4) ? gmax.z : gmin.z,
-                ).applyMatrix4(instanceMatrix);
-                bounds.expandByPoint(instanceCorner);
-            }
-        }
-    });
-    const center = bounds.getCenter(new THREE.Vector3());
-    const radius = bounds.getBoundingSphere(new THREE.Sphere()).radius;
-
     const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
-    const homePosition = new THREE.Vector3();
-    const homeTarget = center.clone();
-    const distance = Math.max(radius * 3.4, 1);
-    const azimuth = Math.PI / 4;
-    const elevation = 0.5;
-    homePosition.set(
-        center.x + distance * Math.sin(azimuth) * Math.cos(elevation),
-        center.y + distance * Math.sin(elevation),
-        center.z + distance * Math.cos(azimuth) * Math.cos(elevation),
-    );
-    camera.position.copy(homePosition);
-    camera.lookAt(homeTarget);
-
-    // Fit the ortho frustum to the scene's projected extents at the home view
-    // so the diorama fills the frame instead of floating in empty space.
-    const corners = [];
-    for (let i = 0; i < 8; i += 1) {
-        corners.push(new THREE.Vector3(
-            (i & 1) ? bounds.max.x : bounds.min.x,
-            (i & 2) ? bounds.max.y : bounds.min.y,
-            (i & 4) ? bounds.max.z : bounds.min.z,
-        ));
-    }
-    camera.updateMatrixWorld(true);
-    const viewMatrix = camera.matrixWorldInverse;
-    let fittedHalfH = 0.5;
-    let fittedHalfW = 0.5;
-    for (const corner of corners) {
-        const projected = corner.clone().applyMatrix4(viewMatrix);
-        fittedHalfH = Math.max(fittedHalfH, Math.abs(projected.y));
-        fittedHalfW = Math.max(fittedHalfW, Math.abs(projected.x));
-    }
-    const pad = 1.1;
-    fittedHalfH *= pad;
-    fittedHalfW *= pad;
-
-    const fitFrustum = (ratio) => {
-        let halfH;
-        let halfW;
-        if (fittedHalfW / ratio > fittedHalfH) {
-            halfW = fittedHalfW;
-            halfH = fittedHalfW / ratio;
-        } else {
-            halfH = fittedHalfH;
-            halfW = fittedHalfH * ratio;
-        }
-        camera.top = halfH;
-        camera.bottom = -halfH;
-        camera.left = -halfW;
-        camera.right = halfW;
-        camera.updateProjectionMatrix();
-    };
-    fitFrustum(frame.clientWidth / frame.clientHeight || 16 / 9);
+    const { homeTarget, fitFrustum } = frameOrthographic(sceneGroup, camera, { pad: 1.1, defaultRatio: 16 / 9 });
+    fitFrustum(frame.clientWidth / frame.clientHeight);
 
     // ---- controls ----
     // Full horizontal rotation, bounded vertical tilt. Wheel and pinch zoom
@@ -220,25 +143,23 @@ function createWorkspace({ THREE, OrbitControls, buildScene, canvas, tooltip, mo
     controls.autoRotate = !motion.matches;
     controls.autoRotateSpeed = 1;
     controls.update();
-    canvas.style.touchAction = 'pan-y'; // let vertical page scroll win on touch
+    allowPageScroll(canvas, signal);
 
     // Orbit while letting visitors drag to inspect from any angle. Auto-rotate
     // runs continuously (no reset/repeat control) and pauses only for
     // reduced-motion preference.
     let zoomTarget = camera.zoom;
     controls.addEventListener('change', () => { zoomTarget = camera.zoom; });
-    motion.addEventListener?.('change', () => { controls.autoRotate = !motion.matches; });
-
     // ---- theme / dynamic lighting ----
     // Follows the page theme (data-theme) only — never the local clock.
-    const cssVar = (name) => window.getComputedStyle(root).getPropertyValue(name).trim();
+    const cssVar = (/** @type {string} */ name) => window.getComputedStyle(root).getPropertyValue(name).trim();
     const accentColor = () => cssVar('--accent') || '#0071e3';
     highlight.material.color.set(accentColor());
 
     const lighting = createLightingController({
         THREE, refs, ambient, hemi, dir, lambert, basic, colorFor, accentColor,
     });
-    const setTheme = (dark) => {
+    const setTheme = (/** @type {boolean} */ dark) => {
         lighting.setTheme(dark);
         highlight.material.color.set(accentColor());
     };
@@ -260,24 +181,17 @@ function createWorkspace({ THREE, OrbitControls, buildScene, canvas, tooltip, mo
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(frame);
 
-    // ---- render gating ----
-    let inView = true;
-    let pageVisible = !document.hidden;
-    const visibility = new IntersectionObserver((entries) => { inView = entries[0].isIntersecting; }, { rootMargin: '120px 0px' });
-    visibility.observe(stage);
-    const onVisibility = () => { pageVisible = !document.hidden; };
-    document.addEventListener('visibilitychange', onVisibility);
-
     // ---- interaction (raycast hover + click) ----
     const raycaster = new THREE.Raycaster();
     const hitPoint = new THREE.Vector3();
-    const raycast = (clientX, clientY) => {
+    const raycast = (/** @type {number} */ clientX, /** @type {number} */ clientY) => {
         const rect = canvas.getBoundingClientRect();
         const pointer = new THREE.Vector2(
             ((clientX - rect.left) / rect.width) * 2 - 1,
             -((clientY - rect.top) / rect.height) * 2 + 1,
         );
         raycaster.setFromCamera(pointer, camera);
+        /** @type {{id: string, label: string, target: string, box: import('three').Box3, center: import('three').Vector3} | null} */
         let best = null;
         let bestDistance = Infinity;
         for (const item of interactives) {
@@ -289,20 +203,32 @@ function createWorkspace({ THREE, OrbitControls, buildScene, canvas, tooltip, mo
         return best;
     };
 
+    /** @type {{id: string, label: string, target: string, box: import('three').Box3, center: import('three').Vector3} | null} */
     let hovered = null;
+    /**
+     * @param {{id: string, label: string, target: string, box: import('three').Box3, center: import('three').Vector3} | null} item
+     * @param {number} clientX @param {number} clientY
+     */
     const positionTooltip = (item, clientX, clientY) => {
+        if (!item || !tooltip) return;
         const rect = canvas.getBoundingClientRect();
         const point = item.center.clone().project(camera);
         tooltip.style.left = `${(point.x * 0.5 + 0.5) * rect.width + rect.left}px`;
         tooltip.style.top = `${(-point.y * 0.5 + 0.5) * rect.height + rect.top}px`;
         void clientX; void clientY;
     };
-    const setHover = (item, clientX, clientY) => {
+    /**
+     * @param {{id: string, label: string, target: string, box: import('three').Box3, center: import('three').Vector3} | null} item
+     * @param {number} [clientX] @param {number} [clientY]
+     */
+    const setHover = (item, clientX = 0, clientY = 0) => {
         hovered = item;
         if (item) {
             canvas.style.cursor = 'pointer';
-            tooltip.textContent = item.label;
-            tooltip.hidden = false;
+            if (tooltip) {
+                tooltip.textContent = item.label;
+                tooltip.hidden = false;
+            }
             positionTooltip(item, clientX, clientY);
             const size = item.box.getSize(new THREE.Vector3());
             const pad = UNIT * 1.2;
@@ -311,12 +237,13 @@ function createWorkspace({ THREE, OrbitControls, buildScene, canvas, tooltip, mo
             highlight.visible = true;
         } else {
             canvas.style.cursor = '';
-            tooltip.hidden = true;
+            if (tooltip) tooltip.hidden = true;
             highlight.visible = false;
         }
     };
 
     let pointerFrame = 0;
+    /** @type {{x: number, y: number} | null} */
     let pendingPointer = null;
     canvas.addEventListener('pointermove', (event) => {
         pendingPointer = { x: event.clientX, y: event.clientY };
@@ -330,13 +257,14 @@ function createWorkspace({ THREE, OrbitControls, buildScene, canvas, tooltip, mo
             if (hit !== hovered) setHover(hit, x, y);
             else if (hit) positionTooltip(hit, x, y);
         });
-    });
-    canvas.addEventListener('pointerleave', () => { setHover(null); pendingPointer = null; });
+    }, { signal });
+    canvas.addEventListener('pointerleave', () => { setHover(null); pendingPointer = null; }, { signal });
 
+    /** @type {{x: number, y: number, time: number} | null} */
     let pointerDown = null;
     canvas.addEventListener('pointerdown', (event) => {
         pointerDown = { x: event.clientX, y: event.clientY, time: Date.now() };
-    });
+    }, { signal });
     canvas.addEventListener('pointerup', (event) => {
         if (!pointerDown) return;
         const moved = Math.hypot(event.clientX - pointerDown.x, event.clientY - pointerDown.y);
@@ -349,19 +277,18 @@ function createWorkspace({ THREE, OrbitControls, buildScene, canvas, tooltip, mo
                 if (target) target.scrollIntoView({ behavior: motion.matches ? 'auto' : 'smooth', block: 'start' });
             }
         }
-    });
+    }, { signal });
 
 
     // ---- animation state ----
     const characterAnimator = animated.character ? createCharacterAnimator(animated.character) : null;
-    let lastTime = 0;
     let elapsed = 0;
     let codeIndex = 0;
     let lastCodeSwitch = 0;
     let lastMinute = -1;
-    const steamBase = refs.steam.map((puff) => puff.position.y);
+    const steamBase = refs.steam.map((/** @type {{position: import('three').Vector3}} */ puff) => puff.position.y);
 
-    const update = (dt) => {
+    const update = (/** @type {number} */ dt) => {
         elapsed += dt;
 
         // smooth day/night lighting + material theme transition (preallocated colors)
@@ -404,22 +331,18 @@ function createWorkspace({ THREE, OrbitControls, buildScene, canvas, tooltip, mo
     };
 
     // ---- render loop ----
-    renderer.setAnimationLoop((time) => {
-        const dt = lastTime ? Math.min((time - lastTime) / 1000, 0.05) : 0;
-        lastTime = time;
-        if (!inView || !pageVisible) return;
+    const render = (/** @type {number} */ dt) => {
         update(dt);
-        controls.update();
+        controls.autoRotate = !motion.matches;
+        controls.update(dt);
         renderer.render(scene, camera);
-    });
+    };
 
     // ---- cleanup ----
-    return () => {
-        renderer.setAnimationLoop(null);
+    const dispose = () => {
+        cancelAnimationFrame(pointerFrame);
         resizeObserver.disconnect();
-        visibility.disconnect();
         themeObserver.disconnect();
-        document.removeEventListener('visibilitychange', onVisibility);
         controls.dispose();
         disposeList.forEach((resource) => resource?.dispose?.());
         for (const { material } of lambert.values()) material.dispose();
@@ -428,4 +351,5 @@ function createWorkspace({ THREE, OrbitControls, buildScene, canvas, tooltip, mo
         highlight.material.dispose();
         renderer.dispose();
     };
+    return { render, resize, dispose, setLoop: (/** @type {((time: number) => void) | null} */ callback) => renderer.setAnimationLoop(callback) };
 }
