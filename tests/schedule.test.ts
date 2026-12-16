@@ -169,7 +169,7 @@ describe('schedule route privacy and coming-soon page', () => {
             headers: { source: string; headers: { key: string; value: string }[] }[];
         };
         for (const path of ['/schedule', '/schedule/', '/love', '/love/']) {
-            expect(config.rewrites.some(rule => rule.source === path && rule.destination === '/index.html')).toBe(true);
+            expect(config.rewrites.some(rule => rule.source === path && rule.destination === '/')).toBe(true);
             const headerRule = config.headers.find(rule => rule.source === path);
             expect(headerRule?.headers.some(header => header.key === 'X-Robots-Tag' && header.value === 'noindex, nofollow')).toBe(true);
         }

@@ -36,7 +36,7 @@ npm run build     # Vite production build into dist/
 npm run preview   # serve dist/ locally
 ```
 
-The Vite SPA serves `/`, `/love`, and `/schedule` from one entry. `vercel.json` rewrites the private route paths to `/index.html`, applies noindex headers to those routes, and sets baseline security headers.
+The Vite SPA serves `/`, `/love`, and `/schedule` from one entry. `vercel.json` rewrites the private route paths to `/` with clean URLs enabled, applies noindex headers to those routes, and sets baseline security headers.
 
 ## Conventions
 

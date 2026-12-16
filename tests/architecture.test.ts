@@ -141,10 +141,10 @@ describe('React + Vite architecture', () => {
         expect(config.outputDirectory).toBe('dist');
         expect(config.cleanUrls).toBe(true);
         expect(config.rewrites).toEqual(expect.arrayContaining([
-            { source: '/love', destination: '/index.html' },
-            { source: '/love/', destination: '/index.html' },
-            { source: '/schedule', destination: '/index.html' },
-            { source: '/schedule/', destination: '/index.html' },
+            { source: '/love', destination: '/' },
+            { source: '/love/', destination: '/' },
+            { source: '/schedule', destination: '/' },
+            { source: '/schedule/', destination: '/' },
         ]));
         const globalHeaders = config.headers.find(header => header.source === '/(.*)')?.headers ?? [];
         expect(globalHeaders).toEqual(expect.arrayContaining([
