@@ -21,7 +21,7 @@
 .orbit-photo { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 50%; }
 .orbit-photo img { position: absolute; width: 280%; max-width: none; height: auto; left: -28%; top: -118%; }
 .orbit-aura .orbit-photo img { width: 300%; left: -100%; top: -160%; }
-.orbit-person small { position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); padding: 4px 8px; border: 1px solid var(--line); border-radius: 100px; color: var(--text-soft); background: var(--surface-solid); font: 400 9px var(--mono); letter-spacing: .1em; }
+.orbit-person small { position: absolute; white-space: nowrap; left: 50%; bottom: -10px; transform: translateX(-50%); padding: 4px 8px; border: 1px solid var(--line); border-radius: 100px; color: var(--text-soft); background: var(--surface-solid); font: 400 9px var(--mono); letter-spacing: .1em; }
 .orbit-anton { color: var(--accent); }
 .orbit-aura { border-style: double; border-width: 3px; }
 .orbit-connection { display: grid; place-items: center; color: var(--accent); }

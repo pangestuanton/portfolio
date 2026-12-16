@@ -165,7 +165,7 @@ export function SchedulePage() {
                         <p className="section-label">Ruang untuk berdua</p>
                         <h2 id="genapTitle">Semester Genap <span>segera hadir</span></h2>
                         <p className="genap-copy">
-                            Semester Gasal sudah selesai, terima kasih sudah menemani setiap jeda di antaranya. Jadwal Semester Genap untuk Pangestu Anton (ITERA) dan Aura Leviona (UNILA) sedang disiapkan. Kami akan kembali dengan waktu bersama yang baru.
+                            Kami berdua lagi liburan bersama sebelum menyambut Semester Genap. Nanti, kalau jadwal kuliah sudah keluar, kami bagikan di sini, ya!
                         </p>
                         <div className="genap-cards">
                             <article className="genap-card">
