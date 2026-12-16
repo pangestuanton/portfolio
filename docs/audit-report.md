@@ -1,5 +1,7 @@
 # antonique.web.id baseline audit
 
+> Historical baseline. This report describes the pre-React implementation audited on 14 December 2026. Its file paths, measurements, route inventory, and recommendations are retained as evidence, not as instructions for the current source tree. The current React 19, TypeScript, and Vite architecture is documented in [phase-03-architecture.md](phase-03-architecture.md), and the current handover is [handover.md](handover.md).
+
 **14 December 2026 · Local working tree on `main` at `6be1afb529f534ea64e80c90fcc9997e3882c28a`**
 
 The strongest reason to act is lost access to content. On a phone, the Aviona Sync dialog cuts off technical details. On desktop, the opening scene intercepts wheel scrolling before the full introduction appears. Both scenes stop drawing after a cached history return. Resolve those problems first and confirm which personal files belong in the public deployment.

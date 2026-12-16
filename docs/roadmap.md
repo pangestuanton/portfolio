@@ -1,44 +1,47 @@
 # antonique.web.id roadmap
 
-Status per 14 December 2026. Each phase is independently reviewable; no phase advances without the previous phase's gate.
+Status per 16 December 2026. The current application is the React 19, TypeScript, and Vite implementation described in `docs/phase-03-architecture.md`.
 
-## Phase 01 — Baseline and audit
+## Phase 01: Baseline and audit
 
 **Complete.**
 
-- Inventoried routes, assets, runtime, and the two 3D scenes.
-- Established the defect register (F01–F19), severity model, and acceptance criteria A1–A8.
-- Output: `docs/audit-report.md`.
+- Inventoried the original routes, assets, runtime behavior, and two voxel scenes.
+- Recorded the original defect register and acceptance criteria in `docs/audit-report.md`.
+- Preserved the audit as historical evidence rather than treating its removed file paths as current implementation guidance.
 
-## Phase 02 — Functional remediation and privacy verification
+## Phase 02: Functional remediation
 
-**Complete with a documented FAIL at the release gate.**
+**Historical work completed.**
 
-- Fixed the three high-severity functional defects (F01–F03) and several follow-ups.
-- Introduced one shared server-side login (`/login`, `/logout`, `/session`) and the `dist/` allowlist build.
-- Verified 19 Node tests, three-browser behavior, and local HTTPS flows.
-- Gate result: **FAIL** — the production site and public GitHub repository still expose private resources anonymously (F04). Output: `docs/phase-02-remediation.md`.
+- Addressed core interaction, scrolling, lifecycle, and responsive failures in the previous implementation.
+- Recorded the historical server-side access experiment and its later removal in `docs/phase-02-remediation.md`.
+- The current site intentionally exposes `/love` and `/schedule` as public routes with indexing restrictions, not authentication.
 
-## Phase 03 — Architecture refactoring and TypeScript migration
+## Phase 03: React and TypeScript migration
 
-**Complete (local).** See `docs/phase-03-architecture.md`.
+**Complete locally.**
 
-- Migrated server/domain code to strict TypeScript (`.ts`) with a split server/browser type-check.
-- Extracted shared 3D helpers and the private file manifest; eliminated the duplicated camera/material code.
-- Added type-only boundaries for GPA, GitHub, and i18n without implementing them.
-- Vite was evaluated and rejected (ADR-1); the static architecture and import-map 3D loader are retained.
+- Replaced static page entry points with React Router routes for `/`, `/love`, and `/schedule`.
+- Migrated browser code and both Three.js scenes to strict TypeScript.
+- Consolidated shared theme, metadata, reveal, motion, and scene lifecycle behavior.
+- Moved deployable static assets into `public/` and replaced the former copy pipeline with Vite.
+- Retained the Semester Genap coming-soon page and independently tested schedule domain logic.
+- Added Vitest and Testing Library coverage for routes, metadata, gallery validation and states, theme behavior, interactions, and the production build.
+- Verified locally with `npm run verify` and a temporary Chromium smoke test.
 
-Gate: local `npm run verify` passes (22 Node tests, strict `tsc`, ESLint). Browser regression and Vercel build remain environment-gated.
+See `docs/phase-03-architecture.md` for the architecture decisions and verification evidence.
 
-## Phase 04 — Remaining findings and release preparation
+## Phase 04: Optional follow-up work
 
 **Not started.**
 
-Candidate scope (owner-approved ordering required):
+Candidate scope, subject to owner approval:
 
-1. Close F04 on every distribution path: protect current and older deployment URLs, purge stale public copies, and repeat anonymous/signed-in tests.
-2. Address the remaining accessibility/input/fallback/performance findings F05–F07, F09–F15, and F19.
-3. Reconcile metadata and discovery (F17) and re-run the three-browser suite plus the Vercel build.
-4. Revisit the GPA, GitHub, and i18n boundaries once their requirements are concrete.
+1. Add a committed cross-browser regression suite if ongoing browser automation is required.
+2. Measure and optimize the shared Three.js chunk with real-device performance data before changing scene fidelity.
+3. Review the remaining historical accessibility and performance findings against the React implementation, not against removed source paths.
+4. Decide whether the archived timetable CSS should remain once the next semester's requirements are known.
+5. Revisit GPA, GitHub, or internationalization features only when product requirements are concrete.
 
-No phase advances automatically without owner sign-off.
+No commit, push, deployment, or repository visibility change is authorized by this roadmap.

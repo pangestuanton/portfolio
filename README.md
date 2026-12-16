@@ -1,106 +1,95 @@
 # Pangestu Anton Widodo - Personal Portfolio
 
-## Deskripsi
+Portofolio pribadi [antonique.web.id](https://antonique.web.id/) dibangun dengan React 19, TypeScript, dan Vite. Situs memuat profil, pendidikan, pengalaman, stack teknologi, proyek, kontak, galeri momen, dan pratinjau jadwal perkuliahan.
 
-Website portfolio pribadi berbasis HTML, CSS, dan JavaScript untuk menampilkan profil, pendidikan, pengalaman, skill, project, dan kontak.
+## Halaman
 
-## Fitur
+- `/` berisi portofolio, workspace voxel 3D interaktif, pengalaman, teknologi, proyek, dan kontak.
+- `/love` berisi galeri momen dengan ringkasan arsip, dialog foto, tautan Drive, serta penanganan data gagal atau kosong.
+- `/schedule` berisi pratinjau Semester Genap, orbit foto, dan ilustrasi ruang belajar voxel 3D.
 
-- Navigasi sticky dengan menu mobile
-- Hero section dengan foto dan ringkasan singkat
-- Daftar pengalaman dan arsip sekolah
-- Section stack teknologi dan AI serta project
-- Email dan tautan LinkedIn, GitHub, dan Instagram
-- Modal case study project
+Semua halaman bersifat publik. `/love` dan `/schedule` memakai `noindex, nofollow` melalui metadata dan header Vercel. Pengaturan tersebut bukan autentikasi atau pembatasan akses.
 
-## Struktur File
+## Menjalankan proyek
 
-- `index.html` - struktur utama halaman (portofolio, pengalaman, kontak)
-- `css/` - folder file stylesheet (`tokens.css`, `styles.css`, `interactions.css`)
-- `js/` - skrip browser (`config.js`, `stack-config.js`, `stack.js`, `script.js`, `workspace/`)
-- `src/` - batas fitur TypeScript (`features/`)
-- `assets/` - gambar dan aset pendukung
-- `love/` - halaman galeri momen (`/love`)
-- `schedule/` - pratinjau semester, ilustrasi belajar, dan arsip jadwal
-- `scripts/build-public.mjs` - daftar file publik dan proses penyalinan ke `dist/`
-- `tsconfig.json` + `tsconfig.browser.json` - pemeriksaan tipe strict untuk scope server dan browser
-- `robots.txt` - instruksi crawl untuk search engine
-- `sitemap.xml` - daftar URL untuk Google
-- `site.webmanifest` - konfigurasi web app manifest
-
-## SEO untuk Google
-
-File berikut sudah disiapkan agar website lebih mudah diindeks oleh Google:
-
-- `robots.txt`
-- `sitemap.xml`
-- metadata Open Graph di `index.html`
-
-### Langkah sebelum deploy
-
-1. Pastikan semua URL sudah memakai `https://antonique.web.id/`.
-2. Pastikan website sudah bisa diakses publik via HTTPS.
-3. Jangan unggah folder sumber ke hosting statis; sajikan hanya isi `dist/`.
-4. Buka Google Search Console.
-5. Tambahkan properti domain atau URL prefix website.
-6. Verifikasi kepemilikan domain.
-7. Submit `https://antonique.web.id/sitemap.xml` pada menu Sitemaps.
-8. Tunggu Google crawl ulang halaman.
-
-### Hal yang perlu dicek
-
-- `robots.txt` dapat diakses di `https://antonique.web.id/robots.txt`
-- `sitemap.xml` dapat diakses di `https://antonique.web.id/sitemap.xml`
-- tag `<title>` dan `<meta name="description">` sudah relevan
-- gambar utama punya `alt` text
-- struktur heading dari `h1` ke `h2` konsisten
-
-## Cara Menjalankan
-
-Gunakan Node.js 24. Untuk pengembangan lokal jalankan `npm run dev` — server statis tanpa dependensi yang menyajikan `http://127.0.0.1:4173` langsung dari sumber, tetapi hanya path yang ada di allowlist publik (`scripts/public-files.mjs`), jadi berkas internal seperti `docs/`, `tests/`, `scripts/`, dan arsip `schedule/*.ts` tetap 404. Halaman `/love` dan `/schedule` bisa dibuka di `/love` dan `/schedule`. Ubah kode lalu muat ulang browser; tidak perlu build. Port bisa diganti lewat `PORT`.
-
-Untuk mencoba hasil produksi, jalankan `node scripts/build-public.mjs` dengan direktori `dist/` kosong atau belum ada (atau `node scripts/build-public.mjs --force` untuk menimpa), lalu sajikan `dist/` dengan `python3 -m http.server 4173 --bind 127.0.0.1 --directory dist`.
-
-## Interaksi JavaScript
-
-`js/script.js` menangani tema lintas halaman dan tab, mengikuti tema sistem sampai pengguna memilih tema sendiri, navigasi aktif, menu mobile dengan Escape, indikator progres scroll, reveal saat elemen terlihat, serta animasi masuk kartu dan modal. Foto profil dan orbit mendapat efek miring ringan mengikuti kursor pada perangkat dengan pointer presisi. Smooth scroll, reveal, hover, dan animasi orbit sebelumnya dipertahankan. Efek menghormati `prefers-reduced-motion`; konten tetap terlihat ketika JavaScript tidak berjalan. `css/interactions.css` memakai token warna yang sudah ada di tiap halaman.
-
-Event scroll digabung dalam satu listener pasif dengan `requestAnimationFrame`. Posisi bagian navigasi dihitung ulang ketika layout berubah, dan SVG yang sudah dirender tidak dibuat ulang. Galeri `/love` memakai kontrol tema yang sama, mengembalikan fokus setelah modal ditutup, membatasi waktu tunggu data, serta menyediakan fallback dan tombol coba lagi.
-
-## Jadwal perkuliahan
-
-`/schedule` menampilkan pratinjau Semester Genap dan ilustrasi belajar 3D. Arsip Semester Gasal tetap berada di `schedule/data.ts`. Logika jadwal, perhitungan waktu bersama, benturan, dan zona waktu Asia/Jakarta di `schedule/app.mjs` dan `schedule/utils.ts` tetap tersedia di repositori. Berkas arsip tidak disajikan melalui situs.
-
-Dalam arsip, hari memakai angka 1 (Senin) sampai 7 (Minggu), waktu `HH:mm` dalam WIB, `null` untuk ruangan yang belum tersedia, dan array `courses` untuk sesi gabungan. **Waktu bersama** menggabungkan sesi yang bertumpang tindih sebelum mencari jeda bersama minimal 30 menit pada pukul 07.00–21.00 WIB. **Intip jeda seminggu** mengambil jeda terpanjang setiap hari. Perhitungan hanya memakai jadwal kuliah kedua kampus. Pengujian ada di `tests/schedule.test.mjs`.
-
-## Pemeriksaan
+Gunakan Node.js 24 dan npm.
 
 ```sh
 npm install
-npm run dev       # server lokal di http://127.0.0.1:4173 (hanya file publik)
-npm run verify    # pemeriksaan tipe strict + eslint + 16 test Node
-npm run build     # node scripts/build-public.mjs (butuh dist/ kosong atau belum ada)
-npm run build -- --force   # build ulang menimpa dist/
+npm run dev
 ```
 
-`npm run verify` menjalankan `tsc -p tsconfig.json`, `tsc -p tsconfig.browser.json`, `eslint .`, dan `node --test`.
+Buka URL yang ditampilkan Vite. Perubahan pada komponen, TypeScript, atau CSS tersedia melalui hot module replacement.
 
-## Design & Pembuatan
+```sh
+npm run typecheck
+npm run lint
+npm test
+npm run build
+npm run preview
+```
 
-- Desain dasar website ini berasal dari Google Stitch.
-- Implementasi dan generasi aset/penyesuaian dilakukan menggunakan Google Antigravity melalui MCP.
+`npm run verify` menjalankan typecheck, oxlint, Vitest, dan build produksi secara berurutan. `npm run build` menghasilkan `dist/` yang siap disajikan oleh hosting statis.
 
-## Catatan
+## Struktur proyek
 
-- Seluruh halaman bersifat statis dan publik; `/love` dan `/schedule` diberi `noindex` agar tidak diindeks mesin pencari.
-- Konten profil, portofolio, dan CV dipertahankan sesuai data yang sudah ada.
+```text
+index.html                    # Metadata awal dan bootstrap tema
+src/
+  main.tsx                    # React root dan CSS utama
+  App.tsx                     # ThemeProvider dan React Router
+  components/                 # Reveal, progres scroll, heading, dan navigasi
+  config/                     # Konfigurasi situs dan maintenance mode
+  features/
+    landing/                  # Komponen dan data portofolio
+    love/                     # Galeri dan validasi moments.json
+    schedule/                 # Halaman Genap, data dan logika jadwal
+  lib/                        # Tema, metadata, dan utilitas animasi
+  scenes/
+    workspace/                # Workspace 3D, karakter, dan interaksi
+    study/                    # Ruang belajar 3D
+    scene-camera.ts           # Framing kamera ortografis
+    scene-lifecycle.ts        # Lazy loading dan siklus renderer
+    material-maps.ts          # Material bersama
+    voxel.ts                  # Pembangun voxel
+  styles/                     # Token, layout, interaksi, dan CSS per halaman
+public/
+  assets/                     # Foto dan logo
+  love/moments.json           # Data galeri publik
+  robots.txt                  # Kebijakan crawler
+  sitemap.xml                 # URL portofolio utama
+  site.webmanifest            # Web app manifest
+tests/                        # Vitest, Testing Library, dan build tests
+vite.config.ts                # Vite dan Vitest
+tsconfig.json                 # TypeScript strict untuk aplikasi
+tsconfig.node.json            # TypeScript strict untuk config dan tes
+vercel.json                   # Build, SPA rewrites, dan security headers
+```
 
-## Teknologi
+## Interaksi dan aksesibilitas
 
-- HTML5
-- CSS3
-- JavaScript
-- TypeScript (server dan logika domain, mode strict)
-- Node.js 24 (type stripping untuk modul `.ts`)
-- Google Fonts
-- Lucide
+Tema menggunakan `portfolio-theme` di `localStorage`, mengikuti preferensi sistem sebelum pengguna memilih tema, dan disinkronkan antar-tab. Skrip awal di `index.html` menentukan tema sebelum React dirender.
+
+Navigasi mendukung menu mobile, Escape, fokus keyboard, penanda bagian aktif, dan progres scroll. Animasi reveal, tilt foto, pixel art, dan diorama mengikuti `prefers-reduced-motion`.
+
+Scene Three.js dimuat ketika mendekati viewport. Renderer berhenti saat scene tidak terlihat atau tab tidak aktif, serta dibersihkan ketika halaman dilepas. Browser yang tidak mendukung WebGL mendapatkan pesan pengganti. Seret untuk memutar scene dan gunakan Alt + scroll untuk zoom.
+
+Galeri membaca `public/love/moments.json`, memvalidasi setiap entri, membatasi waktu tunggu delapan detik, serta menyediakan tombol coba lagi. Dialog foto mendukung keyboard dan mengembalikan fokus ke kartu ketika ditutup.
+
+## Data jadwal
+
+Halaman publik saat ini menampilkan pesan **Semester Genap segera hadir**. Data Semester Gasal dan fungsi perhitungan tetap tersedia di `src/features/schedule/data.ts` dan `src/features/schedule/utils.ts` untuk pengujian dan pengembangan berikutnya. Keduanya tidak diimpor oleh halaman publik.
+
+Hari menggunakan angka 1 (Senin) sampai 7 (Minggu), waktu `HH:mm` dalam WIB, `null` untuk ruang yang belum tersedia, dan array `courses` untuk sesi gabungan. Fungsi `sharedBreaks` menggabungkan sesi yang bertumpang tindih sebelum mencari jeda bersama minimal 30 menit pada pukul 07.00 sampai 21.00 WIB.
+
+## Build dan deployment
+
+Vite membundel TypeScript, CSS, React, Lucide, dan Three.js. Isi `public/` disalin ke `dist/` tanpa transformasi. Jangan menaruh kredensial, berkas internal, atau data privat di `public/` maupun kode klien.
+
+Vercel menjalankan `npm run build` dan menyajikan `dist/`. Akses langsung ke `/love`, `/love/`, `/schedule`, dan `/schedule/` ditulis ulang ke `/index.html`. Konfigurasi juga menetapkan `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, dan `X-Robots-Tag` pada halaman yang tidak diindeks.
+
+Sebelum rilis, jalankan `npm run verify`, periksa ketiga rute melalui `npm run preview`, dan pastikan `robots.txt`, `sitemap.xml`, manifest, serta metadata kanonis menggunakan domain produksi. Hosting selain Vercel membutuhkan aturan fallback SPA dan header yang setara.
+
+## Desain
+
+Desain dasar berasal dari Google Stitch. Implementasi awal dan penyesuaian aset dilakukan melalui Google Antigravity dengan MCP. Migrasi React mempertahankan konten, aset, tata letak, serta karakter visual workspace dan ruang belajar.

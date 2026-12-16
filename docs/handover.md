@@ -1,39 +1,39 @@
-# Handover — end of Phase 03
+# Handover: React migration
 
-14 December 2026 · Local working tree on `main` (uncommitted, not pushed, not deployed).
+16 December 2026 · Local working tree on `main` (uncommitted, not pushed, not deployed).
 
-## What changed in Phase 03
+## Delivered
 
-- **TypeScript migration (domain).** `schedule/data.mjs`/`utils.mjs` → `schedule/data.ts`/`utils.ts`.
-- **Strict tooling.** Added `package.json`, `tsconfig.json` (domain/scripts), `tsconfig.browser.json` (DOM), and a root `eslint.config.mjs`. `npm run verify` runs strict typecheck + lint + tests.
-- **De-duplication.** Extracted `js/workspace/scene-camera.js` and `js/workspace/material-maps.js`, now shared by the workspace and study scenes and added to the public build allowlist.
-- **Future boundary.** Added type-only `src/features/gpa.ts`. No logic implemented.
-- **Regression tests.** Added `tests/architecture.test.mjs` for the build allowlist and config invariants.
+- React 19, TypeScript, Vite, and React Router application shell.
+- Public routes `/`, `/love`, and `/schedule` with route-specific metadata.
+- `/love` and `/schedule` keep `noindex, nofollow` metadata and Vercel response headers. They are public, not authenticated.
+- Landing page interactions: mobile menu, scroll spy, reveal effects, reading progress, back-to-top, theme toggle, tilt, pixel replay, toast, and lazy workspace scene.
+- Gallery states: loading, validated success, empty, error with retry, image fallback, native dialog, Escape handling, focus restoration, and theme parity.
+- Semester Genap coming-soon page with lazy study scene, orbit layout, theme toggle, skip link, and footer navigation.
+- Shared scene lifecycle, camera, material, and voxel helpers. Workspace and study scenes remain dynamically imported.
+- Static assets moved to `public/`, with Vite output restricted to the production boundary.
+- Vitest and Testing Library suites covering architecture, routing, metadata, schedule logic, gallery validation, and interactions.
 
-## Later change: private routes removed (16 December 2026)
+## Verification
 
-The `/love` and `/schedule` pages are now plain public static HTML served from `dist/`. The `middleware.ts` handler, `src/auth/config.ts`, `js/session.js`, `css/login.css` and the privacy/preview/browser test suites were deleted. `vercel.json` no longer configures a proxy; it only rewrites `/love` and `/schedule` to their `index.html`. Both pages keep `noindex, nofollow` and are excluded from the sitemap.
+- `npm run typecheck`: pass.
+- `npm run lint`: pass.
+- `npm test`: 4 files, 38 tests pass.
+- `npm run build`: pass. Three.js is isolated into a generated lazy chunk.
+- `npm run verify`: pass after the final source and test corrections.
+- Temporary Chromium smoke test: `/`, `/love`, and `/schedule` loaded; responsive widths had no horizontal overflow after fixes; theme toggles, scene drawing, gallery dialog, Escape close, and focus restoration passed.
 
-## Verification on this machine
+Cross-browser automation was not measured. Firefox is installed locally, but Playwright browser binaries are not part of the project. No commit, push, or deployment was performed.
 
-- `npm run typecheck` — zero errors (domain + browser strict scopes).
-- `npm run lint` — zero errors.
-- `npm test` — 16/16 pass.
-- `npm run build` — public files copied to `dist/`, now including `/love` and `/schedule` and their scene modules.
+## Operational notes
 
-## Not verified here
+- Run `npm install` and `npm run dev` for development.
+- Serve only `dist/` in production. Do not serve the repository root as a static directory.
+- `public/` is copied to `dist/`; do not put credentials, internal documents, or confidential files there.
+- `/love/moments.json` and referenced gallery images are public deployment assets.
+- `vercel.json` rewrites `/love` and `/schedule` to the SPA entry and adds the noindex headers.
+- The generated Three.js chunk is large but no longer part of the initial application chunk. Treat further optimization as measured performance work.
 
-- The Playwright browser suite was removed with the private-route tests; no browser automation remains in the repo.
-- The Vercel build (`vercel build`) was not re-run in this environment.
+## Next review
 
-## Operational reminders
-
-- `dist/` is the only public output root; serve it with a static server. The repository source checkout is not a safe static root.
-- `assets/moments/` and `/love` keep `noindex` so personal photos stay out of search engines, though they are no longer access-controlled.
-
-## Release blockers (carried forward)
-
-1. **Medium, F05–F07, F09–F15, F19.** Accessibility, fallback, and performance findings remain open.
-2. **Low, F17.** Metadata/canonical/sitemap discrepancies remain.
-
-Next phase must start with owner authorization and a clean Vercel re-verification before any release decision.
+Review the current React implementation against any remaining historical findings in `docs/audit-report.md`. Historical references to `index.html`, `js/`, `love/`, `schedule/`, middleware, or the old import-map loader describe the pre-migration baseline only.

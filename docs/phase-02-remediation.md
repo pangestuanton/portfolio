@@ -1,5 +1,7 @@
 # Phase 02 remediation and privacy verification
 
+> Historical record. This document describes the former static-site remediation and authentication experiment. The authentication layer was removed during the React/Vite migration. Current `/love` and `/schedule` routes are public with `noindex, nofollow`; they are not access-controlled. See [phase-03-architecture.md](phase-03-architecture.md) for the current architecture.
+
 14 December 2026 · antonique.web.id · Working tree based on `6be1afb`
 
 ## 1. Executive summary

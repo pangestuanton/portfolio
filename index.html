@@ -8,8 +8,8 @@
     <meta name="author" content="Pangestu Anton Widodo">
     <meta name="theme-color" content="#f5f5f7">
     <link rel="canonical" href="https://antonique.web.id/">
-    <link rel="icon" href="favicon.svg" type="image/svg+xml">
-    <link rel="manifest" href="site.webmanifest">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="manifest" href="/site.webmanifest">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="id_ID">
     <meta property="og:title" content="Pangestu Anton Widodo - Software Developer">
@@ -27,194 +27,16 @@
             document.documentElement.dataset.theme = dark ? 'dark' : 'light';
         })();
     </script>
-    <link rel="stylesheet" href="css/tokens.css">
-    <link rel="stylesheet" href="css/styles.css">
-    <link rel="stylesheet" href="css/interactions.css">
 </head>
 <body>
-    <div class="maintenance" id="maintenance" hidden>
-        <section class="maintenance-card" aria-labelledby="maintenanceTitle">
-            <span class="status-chip"><span></span> Under development</span>
-            <p class="maintenance-progress">60%</p>
-            <h1 id="maintenanceTitle">This portfolio is being updated.</h1>
-            <p>I am currently updating the content and interface. In the meantime, feel free to reach me by email.</p>
-            <div class="progress-track" aria-hidden="true"><span></span></div>
-            <a class="primary-button" href="mailto:pangestuanton44@gmail.com">Send an email <i data-lucide="arrow-up-right"></i></a>
-        </section>
-    </div>
-
-    <div id="siteContent">
-        <header class="site-header" id="siteHeader">
-            <div class="nav-shell">
-                <a class="brand" href="#home">Pangestu Anton</a>
-                <nav class="desktop-nav" aria-label="Main navigation">
-                    <a href="#about">About</a>
-                    <a href="#experience">Experience</a>
-                    <a href="#skills">Stack</a>
-                    <a href="#projects">Projects</a>
-                    <a href="#contact">Contact</a>
-                </nav>
-                <div class="nav-actions">
-                    <button class="icon-button" id="themeToggle" type="button" aria-label="Change theme"><i data-lucide="moon"></i></button>
-                    <button class="icon-button menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-controls="mobileMenu" aria-expanded="false"><i data-lucide="menu"></i></button>
-                </div>
-            </div>
-        </header>
-
-        <nav class="mobile-menu" id="mobileMenu" aria-label="Mobile navigation" aria-hidden="true" inert>
-            <a href="#about">About <i data-lucide="arrow-right"></i></a>
-            <a href="#experience">Experience <i data-lucide="arrow-right"></i></a>
-            <a href="#skills">Stack <i data-lucide="arrow-right"></i></a>
-            <a href="#projects">Projects <i data-lucide="arrow-right"></i></a>
-            <a href="#contact">Contact <i data-lucide="arrow-right"></i></a>
-        </nav>
-
-        <main>
-            <section class="hero container" id="home">
-                <div class="workspace-stage reveal" id="workspaceStage">
-                    <div class="workspace-heading">
-                        <p class="section-label">My workspace</p>
-                        <p class="workspace-note">A miniature corner of where I work — drag to rotate, hover an object to explore, or use Alt + scroll to zoom.</p>
-                    </div>
-                    <div class="workspace-frame">
-                        <canvas class="workspace-canvas" id="workspaceCanvas" role="img" aria-label="A 3D voxel diorama of a cozy personal workspace: a wooden desk with a laptop and two monitors, a seated developer, a bookshelf, bed, plants, and a window."></canvas>
-                        <noscript><div class="workspace-fallback">The interactive workspace needs JavaScript. Explore the sections below instead.</div></noscript>
-                        <div class="workspace-fallback" id="workspaceFallback" hidden></div>
-                        <div class="workspace-tooltip" id="workspaceTooltip" role="tooltip" hidden></div>
-                    </div>
-                </div>
-                <div class="hero-copy reveal">
-                    <span class="status-chip"><span></span> Open to collaboration</span>
-                    <h1>Pangestu Anton Widodo</h1>
-                    <p class="hero-role">Informatics student &amp; software developer.</p>
-                    <p class="hero-description">I build practical web applications and automation systems. I currently study Informatics Engineering at ITERA while working on projects and campus initiatives.</p>
-                    <div class="button-row">
-                        <a class="primary-button" href="#projects">View projects <i data-lucide="arrow-down"></i></a>
-                    </div>
-                    <dl class="quick-facts">
-                        <div><dt>Location</dt><dd>Lampung, Indonesia</dd></div>
-                        <div><dt>Education</dt><dd>Informatics Engineering, ITERA</dd></div>
-                    </dl>
-                </div>
-                <figure class="hero-photo reveal">
-                    <img src="assets/profile.jpg" width="720" height="1277" alt="Pangestu Anton Widodo" fetchpriority="high" data-tilt>
-                    <figcaption class="pixel-scene" id="pixelScene">
-                        <svg class="pixel-scene-art" viewBox="0 0 192 112" role="img" aria-label="Pixel art Pangestu dengan kemeja flanel merah sedang menulis kode di laptop" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
-                            <rect x="4" y="96" width="184" height="4" fill="currentColor" opacity=".23"/>
-                            <g class="pixel-character">
-                                <path d="M28 84h8v-8h8v8h8v12H28zm24-8h8v20h-8z" fill="#25354b"/>
-                                <path d="M24 52h40v36H24z" fill="#942f37"/>
-                                <path d="M24 60h40v4H24zm0 16h40v4H24zm12-24h4v36h-4zm16 0h4v36h-4z" fill="#25252a"/>
-                                <path d="M20 60h4v24h-4zm44 0h4v24h-4z" fill="#ad7d60"/>
-                                <path d="M36 44h16v12H36z" fill="#ad7d60"/>
-                                <path d="M24 20h40v28H24z" fill="#c9956f"/>
-                                <path d="M20 20h8v20h-8zm40 0h8v20h-8z" fill="#1f2024"/>
-                                <path d="M24 12h8V8h24v4h8v16h-8v-4h-8v4h-8v-4H24z" fill="#1f2024"/>
-                                <path d="M28 28h8v4h-8zm20 0h8v4h-8z" fill="#2c2625"/>
-                                <path d="M32 40h16v4H32z" fill="#9d644c"/>
-                                <path d="M52 68h8v4h-8z" fill="#d9e2dc"/>
-                            </g>
-                            <path d="M72 76h108v20H72z" fill="#596474"/>
-                            <path d="M80 40h88v44H80z" fill="#26364b"/>
-                            <path d="M84 44h80v36H84z" fill="#182635"/>
-                            <path d="M72 84h108v8H72z" fill="#8a95a1"/>
-                            <path d="M96 48h32v4H96zm0 12h44v4H96zm8 12h28v4h-28z" fill="#80a8c2"/>
-                            <path d="M104 54h24v4h-24zm4 12h36v4h-36z" fill="#b99878"/>
-                            <rect class="pixel-cursor" x="144" y="72" width="4" height="4" fill="#e7e8e6"/>
-                            <path d="M152 24h4v4h-4zm8 8h4v4h-4z" fill="#748fa8"/>
-                        </svg>
-                        <span class="pixel-scene-copy"><strong>Between code and campus.</strong><small>A small portrait in pixels</small></span>
-                        <button class="pixel-replay" id="pixelReplay" type="button" aria-label="Replay pixel art animation" title="Replay animation"><i data-lucide="rotate-ccw" aria-hidden="true"></i></button>
-                    </figcaption>
-                </figure>
-            </section>
-
-            <section class="section container" id="about">
-                <header class="section-header reveal">
-                    <p class="section-label">About</p>
-                    <h2>Learning through real work.</h2>
-                </header>
-                <div class="about-layout reveal">
-                    <p class="lead">I am interested in web development, backend systems, and API integration. I like breaking problems into smaller parts and building solutions people can use.</p>
-                    <div class="about-copy">
-                        <p>Beyond programming, organizational work has taught me how to manage tasks, communicate with a team, and take responsibility for the outcome.</p>
-                        <p>I am still learning. This portfolio documents what I have built and the skills I am currently developing.</p>
-                    </div>
-                </div>
-            </section>
-
-            <section class="section container" id="education">
-                <header class="section-header reveal"><p class="section-label">Education</p><h2>Academic background.</h2></header>
-                <article class="education-panel reveal">
-                    <div class="education-entries">
-                        <div class="education-current">
-                            <div><span class="mono">2025 - present</span><h3>Institut Teknologi Sumatera</h3><p>Bachelor of Informatics Engineering · <a href="https://if.itera.ac.id" target="_blank" rel="noopener noreferrer">if.itera.ac.id</a></p></div>
-                            <dl><div><dt>Focus</dt><dd>Web, software, AI</dd></div><div><dt>Status</dt><dd>Active student</dd></div></dl>
-                        </div>
-                        <div><span class="mono">2022 - 2025</span><h3>SMA Negeri 1 Sumberejo</h3><p>Focused on science and technology learning through the Merdeka curriculum.</p></div>
-                    </div>
-                </article>
-            </section>
-
-            <section class="section container" id="experience">
-                <header class="section-header reveal"><p class="section-label">Experience</p><h2>Campus, organizational and school experience.</h2></header>
-                <div class="experience-list">
-                    <article class="experience-item reveal">
-                        <div class="experience-index" aria-hidden="true">01</div>
-                        <div class="experience-content"><div class="item-meta"><span class="mono">Jul - Aug 2026</span><span>Technology</span></div><h3>PPLK ITERA 2026</h3><p class="role">Front-End Staff · IMTEK Division</p><p>Built the event website interface, adapted the layout for mobile devices, and coordinated with the technology team throughout development.</p><ul class="tag-list"><li>Front-end</li><li>Responsive UI</li><li>Teamwork</li></ul></div>
-                    </article>
-                    <article class="experience-item reveal">
-                        <div class="experience-index" aria-hidden="true">02</div>
-                        <div class="experience-content"><div class="item-meta"><span class="mono">Dec 2025 - Jan 2026</span><span>Leadership</span></div><h3>Expo GENSIP 2026</h3><p class="role">Event Chair / Project Manager</p><p>Planned the event, assigned responsibilities, tracked the team's work, and led the campus promotion program.</p><ul class="tag-list"><li>Project planning</li><li>Coordination</li></ul></div>
-                    </article>
-                    <article class="experience-item reveal">
-                        <div class="experience-index" aria-hidden="true">03</div>
-                        <div class="experience-content"><div class="item-meta"><span class="mono">Apr 2025 - present</span><span>Organization</span></div><h3>HMIF ITERA</h3><p class="role">Member of the Informatics Student Association</p><p>Participate in association programs that develop discipline, communication, teamwork, and organizational responsibility.</p><ul class="tag-list"><li>Organization</li><li>Communication</li></ul></div>
-                    </article>
-                    <article class="experience-item reveal">
-                        <div class="experience-index" aria-hidden="true">04</div>
-                        <div class="experience-content"><div class="item-meta"><span class="mono">Jul 2024</span><span>Achievement</span></div><h3>Olimpiade Sains Nasional</h3><p class="role">Second Place in Informatics at the Regency Level</p><p>Placed second in Informatics in Tanggamus Regency and advanced to the provincial round in Lampung.</p><ul class="tag-list"><li>Informatics</li><li>Problem solving</li></ul></div>
-                    </article>
-                    <article class="experience-item reveal">
-                        <div class="experience-index" aria-hidden="true">05</div>
-                        <div class="experience-content"><div class="item-meta"><span class="mono">Dec 2023 - Dec 2024</span><span>Organization</span></div><h3>Ambalan Sukanda Laksma</h3><p class="role">Customary Leader · Scout Movement</p><p>Led customary ceremonies, maintained activity procedures, and supported members in developing discipline and character.</p><ul class="tag-list"><li>Leadership</li><li>Scouting</li></ul></div>
-                    </article>
-                </div>
-            </section>
-
-            <section class="section container" id="skills" aria-labelledby="stackTitle">
-                <header class="section-header reveal"><p class="section-label">Stack</p><h2 id="stackTitle">What I Build With</h2></header>
-                <div class="stack-layout reveal" id="stackLayout"></div>
-                <noscript><p class="stack-noscript">Enable JavaScript to view the stack.</p></noscript>
-            </section>
-
-            <section class="section container" id="projects">
-                <header class="section-header reveal"><p class="section-label">Projects</p><h2>See my work on GitHub.</h2></header>
-                <article class="project-panel reveal">
-                    <div class="project-copy">
-                        <span class="mono">github.com/pangestuanton</span>
-                        <h3>Explore the repositories.</h3>
-                        <p>Web applications, automation tools, and learning projects are published on my GitHub profile.</p>
-                        <div class="button-row"><a class="primary-button" href="https://github.com/pangestuanton" target="_blank" rel="noopener noreferrer">View GitHub <i data-lucide="arrow-up-right"></i></a></div>
-                    </div>
-                </article>
-            </section>
-
-            <section class="contact-section" id="contact">
-                <div class="container reveal"><p class="section-label">Contact</p><h2>Want to discuss a project or opportunity?</h2><p>I am open to conversations about web development, project collaboration, and learning opportunities.</p><a class="contact-link" href="mailto:pangestuanton44@gmail.com">pangestuanton44@gmail.com <i data-lucide="arrow-up-right"></i></a><div class="social-row"><a href="https://www.linkedin.com/in/pangestuanton" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/pangestuanton" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://www.instagram.com/pangestuanton_" target="_blank" rel="noopener noreferrer">Instagram</a></div></div>
-            </section>
-        </main>
-        <footer class="container"><span>© 2026 Pangestu Anton Widodo</span><a href="#home">Back to top <i data-lucide="arrow-up"></i></a></footer>
-        <button class="back-to-top" type="button" aria-label="Back to top"><i data-lucide="arrow-up"></i></button>
-    </div>
-
-    <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script src="js/config.js"></script>
-    <script src="js/stack-config.js"></script>
-    <script src="js/stack.js"></script>
-    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" integrity="sha384-uTYyvsSSUZeaPhb5RbKlQa0zY/WpX/QHfvg2mczXyBQOpkWPEDy9lczyp+w7SKXu" crossorigin="anonymous"></script>
-    <script src="js/script.js"></script>
-    <script type="importmap">{"imports":{"three":"./js/vendor/three.module.min.js"}}</script>
-    <script type="module" src="js/workspace/workspace.js"></script>
+    <div id="root"></div>
+    <noscript>
+        <div style="max-width: 640px; margin: 80px auto; padding: 0 24px; font-family: Inter, system-ui, sans-serif; color: #1d1d1f; line-height: 1.6;">
+            <h1 style="font-size: 32px; letter-spacing: -0.04em;">Pangestu Anton Widodo</h1>
+            <p>Portfolio of Pangestu Anton Widodo, an Informatics Engineering student at ITERA who builds web applications and automation systems. Please enable JavaScript to explore the interactive portfolio.</p>
+            <p>Email: <a href="mailto:pangestuanton44@gmail.com">pangestuanton44@gmail.com</a></p>
+        </div>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>
