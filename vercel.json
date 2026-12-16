@@ -7,7 +7,9 @@
     { "source": "/love", "destination": "/" },
     { "source": "/love/", "destination": "/" },
     { "source": "/schedule", "destination": "/" },
-    { "source": "/schedule/", "destination": "/" }
+    { "source": "/schedule/", "destination": "/" },
+    { "source": "/gpa", "destination": "/" },
+    { "source": "/gpa/", "destination": "/" }
   ],
   "headers": [
     {
@@ -32,6 +34,14 @@
     },
     {
       "source": "/schedule/",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
+      "source": "/gpa",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
+      "source": "/gpa/",
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
     }
   ]

@@ -5,6 +5,7 @@ import { useDocumentMeta } from './lib/meta';
 import { LandingPage } from './features/landing/LandingPage';
 import { LovePage } from './features/love/LovePage';
 import { SchedulePage } from './features/schedule/SchedulePage';
+import { GpaPage } from './features/gpa/GpaPage';
 
 const notFoundMeta = {
     title: 'Page not found - Pangestu Anton',
@@ -43,6 +44,7 @@ export function AppRoutes() {
                 <Route path="/" element={<LandingPage />} />
                 <Route path="/love" element={<LovePage />} />
                 <Route path="/schedule" element={<SchedulePage />} />
+                <Route path="/gpa" element={<GpaPage />} />
                 <Route path="*" element={<NotFoundPage />} />
             </Routes>
         </>
