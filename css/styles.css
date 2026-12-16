@@ -174,7 +174,8 @@ footer svg { width: 14px; }
     .hero { grid-template-columns: minmax(0, 1.1fr) minmax(300px, .72fr); align-items: center; gap: 7vw; }
     .hero-photo img { height: min(68vh, 620px); }
     .about-layout { grid-template-columns: 1.1fr .8fr; gap: 10vw; }
-    .education-panel { padding: 36px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 50px; }
+    .education-panel { padding: 36px; }
+    .education-current { display: grid; align-items: start; grid-template-columns: 1.2fr 1fr; gap: 50px; }
     .education-panel dl { margin: 0; grid-template-columns: repeat(2, 1fr); }
     .experience-item { padding: 56px 0; grid-template-columns: 64px minmax(0, 1fr); gap: 5vw; align-items: start; }
     .experience-index { width: 64px; height: 64px; font-size: 13px; }

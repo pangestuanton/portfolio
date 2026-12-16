@@ -193,14 +193,35 @@ export function makeWhiteboardTexture() {
 
 // Nameplate text rendered on the back wall of the room.
 export function makeNameTexture() {
-    return makeCanvas(512, 96, (ctx, w, h) => {
-        ctx.clearRect(0, 0, w, h);
+    // Each row encodes five pixels. The g extends below the baseline.
+    /** @type {Record<string, number[]>} */
+    const glyphs = {
+        P: [30, 17, 17, 30, 16, 16, 16],
+        a: [0, 0, 14, 1, 15, 17, 15],
+        n: [0, 0, 30, 17, 17, 17, 17],
+        g: [0, 0, 15, 17, 17, 17, 15, 1, 14],
+        e: [0, 0, 14, 17, 31, 16, 14],
+        s: [0, 0, 15, 16, 14, 1, 30],
+        t: [0, 8, 30, 8, 8, 9, 6],
+        u: [0, 0, 17, 17, 17, 17, 15],
+        A: [14, 17, 17, 31, 17, 17, 17],
+        o: [0, 0, 14, 17, 17, 17, 14],
+        ' ': [],
+    };
+    const name = 'Pangestu Anton';
+    return makeCanvas(96, 16, (ctx, w, h) => {
         ctx.fillStyle = '#f5f5f7';
-        ctx.font = '600 42px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('Pangestu Anton', w / 2, h / 2);
-    });
+        const left = Math.round((w - (name.length * 6 - 1)) / 2);
+        const top = Math.floor((h - 9) / 2);
+        for (let i = 0; i < name.length; i++) {
+            const rows = glyphs[name[i]];
+            for (let y = 0; y < rows.length; y++) {
+                for (let x = 0; x < 5; x++) {
+                    if (rows[y] & (16 >> x)) ctx.fillRect(left + i * 6 + x, top + y, 1, 1);
+                }
+            }
+        }
+    }, { crisp: true });
 }
 
 // Soft radial gradient used for cheap contact shadows under furniture.
