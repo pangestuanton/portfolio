@@ -87,6 +87,8 @@ describe('React + Vite architecture', () => {
         expect(app).toContain('path="/"');
         expect(app).toContain('path="/love"');
         expect(app).toContain('path="/schedule"');
+        expect(app).toContain('path="/gpa"');
+        expect(read('public/sitemap.xml')).not.toContain('/gpa');
         expect(app).toContain('<ThemeProvider>');
         expect(app).toContain('<BrowserRouter>');
 
@@ -145,7 +147,14 @@ describe('React + Vite architecture', () => {
             { source: '/love/', destination: '/' },
             { source: '/schedule', destination: '/' },
             { source: '/schedule/', destination: '/' },
+            { source: '/gpa', destination: '/' },
+            { source: '/gpa/', destination: '/' },
         ]));
+        for (const path of ['/gpa', '/gpa/']) {
+            expect(config.headers.find(rule => rule.source === path)?.headers).toContainEqual({
+                key: 'X-Robots-Tag', value: 'noindex, nofollow',
+            });
+        }
         const globalHeaders = config.headers.find(header => header.source === '/(.*)')?.headers ?? [];
         expect(globalHeaders).toEqual(expect.arrayContaining([
             { key: 'X-Content-Type-Options', value: 'nosniff' },

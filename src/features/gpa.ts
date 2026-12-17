@@ -1,54 +1,204 @@
-export type GradeCode = 'A' | 'AB' | 'B' | 'BC' | 'C' | 'D' | 'E';
+export const GRADE_SCALE = [
+    { code: 'A', minimum: 75, point: 4 },
+    { code: 'AB', minimum: 70, point: 3.5 },
+    { code: 'B', minimum: 65, point: 3 },
+    { code: 'BC', minimum: 60, point: 2.5 },
+    { code: 'C', minimum: 50, point: 2 },
+    { code: 'D', minimum: 40, point: 1 },
+    { code: 'E', minimum: 0, point: 0 },
+] as const;
+
+export type GradeCode = typeof GRADE_SCALE[number]['code'];
 export type CourseInputMode = 'components' | 'numeric' | 'letter';
 
-export interface AssessmentComponent { id: string; name: string; weight: number; score: number | null; }
-export interface GpaCourse { id: string; name: string; code: string; credits: number; inputMode: CourseInputMode; directScore: number | null; letter: GradeCode | null; components: AssessmentComponent[]; }
-export interface GpaSemester { id: string; name: string; period: string; courses: GpaCourse[]; }
-export interface GpaData { version: 1; semesters: GpaSemester[]; }
-export interface CourseResult { course: GpaCourse; finalScore: number | null; grade: GradeCode | null; gradePoint: number | null; qualityPoints: number | null; complete: boolean; }
-export interface SemesterResult { semester: GpaSemester; courses: CourseResult[]; credits: number; qualityPoints: number; gpa: number | null; }
-export interface GpaSummary { semesters: SemesterResult[]; totalCredits: number; totalQualityPoints: number; gpa: number | null; gradeDistribution: Record<GradeCode, number>; }
+export interface AssessmentComponent {
+    id: string;
+    name: string;
+    weight: number;
+    score: number | null;
+}
 
-export const GRADE_SCALE: ReadonlyArray<{ code: GradeCode; minimum: number; point: number }> = [
-    { code: 'A', minimum: 75, point: 4 }, { code: 'AB', minimum: 70, point: 3.5 }, { code: 'B', minimum: 65, point: 3 },
-    { code: 'BC', minimum: 60, point: 2.5 }, { code: 'C', minimum: 50, point: 2 }, { code: 'D', minimum: 40, point: 1 }, { code: 'E', minimum: 0, point: 0 },
-];
-export const COMPONENT_PRESETS = ['Tugas', 'Kuis', 'Praktikum', 'UTS', 'UAS'];
-const GRADE_CODES: GradeCode[] = ['A', 'AB', 'B', 'BC', 'C', 'D', 'E'];
+export interface GpaCourse {
+    id: string;
+    name: string;
+    code: string;
+    credits: number;
+    inputMode: CourseInputMode;
+    directScore: number | null;
+    letter: GradeCode | null;
+    components: AssessmentComponent[];
+}
 
-export function createId(prefix: string): string { return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`; }
-export function createComponent(name = 'Komponen', weight = 0): AssessmentComponent { return { id: createId('component'), name, weight, score: null }; }
+export interface GpaSemester {
+    id: string;
+    name: string;
+    period: string;
+    courses: GpaCourse[];
+}
+
+export interface GpaData {
+    version: 1;
+    semesters: GpaSemester[];
+}
+
+export type CourseResult = ReturnType<typeof courseResult>;
+export type GpaSummary = ReturnType<typeof calculateGpa>;
+export type SemesterResult = GpaSummary['semesters'][number];
+
+function createId(): string {
+    return crypto.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+}
+
+export function createComponent(name = '', weight = 0): AssessmentComponent {
+    return { id: createId(), name, weight, score: null };
+}
+
 export function createCourse(): GpaCourse {
-    return { id: createId('course'), name: '', code: '', credits: 3, inputMode: 'components', directScore: null, letter: null, components: [createComponent('Tugas', 20), createComponent('Kuis', 10), createComponent('Praktikum', 20), createComponent('UTS', 20), createComponent('UAS', 30)] };
+    return {
+        id: createId(), name: '', code: '', credits: 3,
+        inputMode: 'components', directScore: null, letter: null,
+        components: [
+            createComponent('Tugas', 20), createComponent('Kuis', 10), createComponent('Praktikum', 20),
+            createComponent('UTS', 20), createComponent('UAS', 30),
+        ],
+    };
 }
-export function createSemester(index = 1): GpaSemester { return { id: createId('semester'), name: `Semester ${index}`, period: '', courses: [createCourse()] }; }
-export function emptyGpaData(): GpaData { return { version: 1, semesters: [] }; }
-export function gradeFromScore(score: number): { code: GradeCode; point: number } {
-    const safeScore = Math.max(0, Math.min(100, score));
-    const grade = GRADE_SCALE.find(item => safeScore >= item.minimum) ?? GRADE_SCALE[GRADE_SCALE.length - 1];
-    return { code: grade.code, point: grade.point };
+
+export function createSemester(index = 1): GpaSemester {
+    return { id: createId(), name: `Semester ${index}`, period: '', courses: [] };
 }
+
+export function emptyGpaData(): GpaData {
+    return { version: 1, semesters: [] };
+}
+
+export function gradeFromScore(score: number) {
+    const { code, point } = GRADE_SCALE.find(item => score >= item.minimum) ?? GRADE_SCALE[6];
+    return { code, point };
+}
+
+export function inRange(value: number): boolean {
+    return Number.isFinite(value) && value >= 0 && value <= 100;
+}
+
+export function validCredits(value: number): boolean {
+    return Number.isInteger(value) && value >= 1 && value <= 30;
+}
+
+function normalize(value: number): number {
+    return Number(value.toFixed(10));
+}
+
+export function componentWeightTotal(components: AssessmentComponent[]): number {
+    return normalize(components.reduce((sum, item) => sum + item.weight, 0));
+}
+
+export function validComponents(components: AssessmentComponent[]): boolean {
+    return componentWeightTotal(components) === 100 &&
+        components.every(item => inRange(item.weight) && (item.score === null || inRange(item.score)));
+}
+
 export function scoreFromComponents(components: AssessmentComponent[]): number | null {
-    if (!components.length || componentWeightTotal(components) !== 100 || components.some(component => component.score === null)) return null;
-    return components.reduce((total, component) => total + (component.score ?? 0) * component.weight / 100, 0);
+    if (!validComponents(components) || components.some(item => item.score === null)) return null;
+    return normalize(components.reduce((sum, item) => sum + (item.score ?? 0) * item.weight, 0) / 100);
 }
-export function componentWeightTotal(components: AssessmentComponent[]): number { return components.reduce((total, component) => total + (Number.isFinite(component.weight) ? component.weight : 0), 0); }
-export function courseResult(course: GpaCourse): CourseResult {
-    const finalScore = course.inputMode === 'components' ? scoreFromComponents(course.components) : course.inputMode === 'numeric' ? course.directScore : course.letter ? GRADE_SCALE.find(item => item.code === course.letter)?.minimum ?? null : null;
-    const gradeData = finalScore === null ? course.letter ? GRADE_SCALE.find(item => item.code === course.letter) ?? null : null : gradeFromScore(finalScore);
-    const complete = finalScore !== null && course.credits > 0;
-    return { course, finalScore, grade: gradeData?.code ?? null, gradePoint: complete ? gradeData?.point ?? null : null, qualityPoints: complete && gradeData ? course.credits * gradeData.point : null, complete };
+
+export function courseResult(course: GpaCourse) {
+    let finalScore: number | null = null;
+    if (course.inputMode === 'components') finalScore = scoreFromComponents(course.components);
+    if (course.inputMode === 'numeric' && course.directScore !== null && inRange(course.directScore)) {
+        finalScore = course.directScore;
+    }
+    const gradeData = course.inputMode === 'letter'
+        ? GRADE_SCALE.find(item => item.code === course.letter)
+        : finalScore === null ? null : gradeFromScore(finalScore);
+    const gradePoint = gradeData && validCredits(course.credits) ? gradeData.point : null;
+    return {
+        course, finalScore, grade: gradeData?.code ?? null, gradePoint,
+        qualityPoints: gradePoint === null ? null : course.credits * gradePoint,
+        complete: gradePoint !== null,
+    };
 }
-export function calculateGpa(data: GpaData): GpaSummary {
-    const semesters = data.semesters.map(semester => { const courses = semester.courses.map(courseResult); const evaluated = courses.filter(result => result.complete); const credits = evaluated.reduce((total, result) => total + result.course.credits, 0); const qualityPoints = evaluated.reduce((total, result) => total + (result.qualityPoints ?? 0), 0); return { semester, courses, credits, qualityPoints, gpa: credits ? qualityPoints / credits : null }; });
-    const evaluated = semesters.flatMap(item => item.courses).filter(result => result.complete); const totalCredits = evaluated.reduce((total, result) => total + result.course.credits, 0); const totalQualityPoints = evaluated.reduce((total, result) => total + (result.qualityPoints ?? 0), 0);
-    const gradeDistribution = GRADE_CODES.reduce((counts, code) => ({ ...counts, [code]: evaluated.filter(result => result.grade === code).length }), {} as Record<GradeCode, number>);
-    return { semesters, totalCredits, totalQualityPoints, gpa: totalCredits ? totalQualityPoints / totalCredits : null, gradeDistribution };
+
+export function calculateGpa(data: GpaData) {
+    let totalCredits = 0;
+    let enrolledCredits = 0;
+    let totalQualityPoints = 0;
+    const gradeDistribution: Record<GradeCode, number> = { A: 0, AB: 0, B: 0, BC: 0, C: 0, D: 0, E: 0 };
+    const semesters = data.semesters.map(semester => {
+        const courses = semester.courses.map(courseResult);
+        let credits = 0;
+        let qualityPoints = 0;
+        for (const result of courses) {
+            if (validCredits(result.course.credits)) enrolledCredits += result.course.credits;
+            if (result.qualityPoints === null || !result.grade) continue;
+            credits += result.course.credits;
+            qualityPoints += result.qualityPoints;
+            gradeDistribution[result.grade]++;
+        }
+        totalCredits += credits;
+        totalQualityPoints += qualityPoints;
+        return {
+            semester, courses, credits, qualityPoints,
+            gpa: credits ? qualityPoints / credits : null,
+            cumulative: totalCredits ? totalQualityPoints / totalCredits : null,
+        };
+    });
+    return {
+        semesters, totalCredits, enrolledCredits, totalQualityPoints, gradeDistribution,
+        gpa: totalCredits ? totalQualityPoints / totalCredits : null,
+    };
 }
+
 export function minimumScoreForGrade(target: GradeCode, components: AssessmentComponent[]): number | null {
-    if (componentWeightTotal(components) !== 100) return null;
-    const targetMinimum = GRADE_SCALE.find(item => item.code === target)?.minimum ?? 0; const known = components.reduce((total, component) => total + (component.score === null ? 0 : component.score * component.weight / 100), 0); const missingWeight = components.filter(component => component.score === null).reduce((total, component) => total + component.weight, 0);
-    if (missingWeight === 0) return known >= targetMinimum ? 0 : null;
-    return Math.max(0, Math.min(100, (targetMinimum - known) * 100 / missingWeight));
+    if (!validComponents(components)) return null;
+    const threshold = GRADE_SCALE.find(item => item.code === target)?.minimum ?? 0;
+    let missingWeight = 0;
+    let known = 0;
+    for (const item of components) {
+        if (item.score === null) missingWeight += item.weight;
+        else known += item.score * item.weight;
+    }
+    const remaining = normalize(threshold * 100 - known);
+    if (remaining <= 0) return 0;
+    if (!missingWeight || remaining > normalize(100 * missingWeight)) return null;
+    return normalize(remaining / missingWeight);
 }
-export function isValidGpaData(value: unknown): value is GpaData { if (!value || typeof value !== 'object') return false; const candidate = value as Partial<GpaData>; return candidate.version === 1 && Array.isArray(candidate.semesters); }
+
+export function simulateGrade(summary: GpaSummary, result: CourseResult, target: GradeCode) {
+    const { credits } = result.course;
+    if (!validCredits(credits)) return null;
+    const points = GRADE_SCALE.find(item => item.code === target)?.point ?? 0;
+    const simulatedCredits = summary.totalCredits + (result.complete ? 0 : credits);
+    return (summary.totalQualityPoints - (result.qualityPoints ?? 0) + credits * points) / simulatedCredits;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+    return typeof value === 'object' && value !== null;
+}
+
+function validList(value: unknown, check: (item: Record<string, unknown>) => boolean): boolean {
+    const ids = new Set<string>();
+    return Array.isArray(value) && value.every((item: unknown) => {
+        if (!isRecord(item) || typeof item.id !== 'string' || !item.id || ids.has(item.id)) return false;
+        ids.add(item.id);
+        return typeof item.name === 'string' && check(item);
+    });
+}
+
+function optionalNumber(value: unknown): boolean {
+    return value === null || Number.isFinite(value);
+}
+
+export function isValidGpaData(value: unknown): value is GpaData {
+    if (!isRecord(value) || value.version !== 1) return false;
+    return validList(value.semesters, semester =>
+        typeof semester.period === 'string' && validList(semester.courses, course =>
+            typeof course.code === 'string' && Number.isFinite(course.credits) &&
+            (course.inputMode === 'numeric' || course.inputMode === 'letter' || course.inputMode === 'components') &&
+            optionalNumber(course.directScore) &&
+            (course.letter === null || GRADE_SCALE.some(item => item.code === course.letter)) &&
+            validList(course.components, item => Number.isFinite(item.weight) && optionalNumber(item.score))
+        )
+    );
+}

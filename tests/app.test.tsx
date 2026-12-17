@@ -52,6 +52,7 @@ describe('landing route', () => {
     it('renders the portfolio sections, stack, and experience entries', () => {
         renderAt('/');
         expect(screen.getByRole('heading', { level: 1, name: 'Pangestu Anton Widodo' })).toBeInTheDocument();
+        expect(document.querySelector('a[href^="/gpa"], a[href^="https://antonique.web.id/gpa"]')).toBeNull();
         for (const id of ['home', 'about', 'education', 'experience', 'skills', 'projects', 'contact']) {
             expect(document.getElementById(id), id).toBeInTheDocument();
         }
