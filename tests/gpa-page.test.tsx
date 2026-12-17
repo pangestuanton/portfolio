@@ -64,8 +64,82 @@ describe('Academic Tracker', () => {
         mount();
         expect(sheet().getByText('IPS 3.00')).toBeInTheDocument();
         await user.click(sheet().getByRole('button', { expanded: false }));
+        vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+        await user.click(button('Hapus komponen Kuis'));
+        expect(screen.getByLabelText('Nilai Kuis')).toHaveValue(0);
         await user.click(button('Hapus komponen Kuis'));
         expect(screen.queryByLabelText('Bobot Kuis')).not.toBeInTheDocument();
+    });
+
+    it('calculates without a semester and keeps matching scores when switching presets', async () => {
+        const user = userEvent.setup();
+        mount();
+        await user.click(button('Kalkulator nilai'));
+        const dialog = within(screen.getByRole('dialog'));
+        await user.selectOptions(dialog.getByLabelText('Pilih susunan komponen'), '1');
+        await user.type(dialog.getByLabelText('Nilai Tugas'), '90');
+        await user.keyboard('{Enter}');
+        expect(dialog.getByLabelText('Nilai Praktikum')).toHaveFocus();
+        await user.keyboard('80');
+        await user.type(dialog.getByLabelText('Nilai UTS'), '70');
+        await user.type(dialog.getByLabelText('Nilai UAS'), '60');
+        expect(dialog.getByText('73.00')).toBeInTheDocument();
+        expect(dialog.getByText('AB')).toBeInTheDocument();
+        const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+        await user.selectOptions(dialog.getByLabelText('Pilih susunan komponen'), '0');
+        expect(confirm).toHaveBeenCalledOnce();
+        expect(dialog.getByLabelText('Nilai UTS')).toHaveValue(70);
+        expect(dialog.getByText('72.00')).toBeInTheDocument();
+        await user.click(button('Tutup'));
+        expect(localStorage.getItem(storageKey)).toBeNull();
+    });
+
+    it('previews a course and only applies complete valid results on request', async () => {
+        const user = userEvent.setup();
+        localStorage.setItem(storageKey, JSON.stringify(legacy));
+        mount();
+        await user.click(button('Kalkulator nilai'));
+        const dialog = within(screen.getByRole('dialog'));
+        await user.selectOptions(dialog.getByLabelText('Mata kuliah'), 'c1');
+        expect(button('Terapkan ke KHS')).toBeDisabled();
+        await user.type(dialog.getByLabelText('Nilai UAS'), '101');
+        expect(button('Terapkan ke KHS')).toBeDisabled();
+        await user.clear(dialog.getByLabelText('Nilai UAS'));
+        await user.type(dialog.getByLabelText('Nilai UAS'), '100');
+        expect(dialog.getByText('75.00')).toBeInTheDocument();
+        await user.selectOptions(dialog.getByLabelText('Mata kuliah'), '');
+        expect(dialog.getByLabelText('Nilai UAS')).toHaveValue(null);
+        await user.selectOptions(dialog.getByLabelText('Mata kuliah'), 'c1');
+        expect(dialog.getByLabelText('Nilai UAS')).toHaveValue(100);
+        expect(localStorage.getItem(storageKey)).toBe(JSON.stringify(legacy));
+        await user.click(button('Terapkan ke KHS'));
+        expect(sheet().getByText('IPS 4.00')).toBeInTheDocument();
+        expect(screen.getByLabelText('Nilai UAS')).toHaveValue(100);
+    });
+
+    it('edits credits and grades in the sheet without losing other input modes', async () => {
+        const user = userEvent.setup();
+        localStorage.setItem(storageKey, JSON.stringify(legacy));
+        mount();
+        await user.click(button('Kalkulator Uji, Hitung'));
+        const sks = sheet().getByLabelText('SKS Uji');
+        await user.clear(sks);
+        await user.type(sks, '4{Enter}');
+        await user.click(button('Angka'));
+        expect(sheet().getByText('IPS 0.00')).toBeInTheDocument();
+        const value = sheet().getByLabelText('Nilai angka Uji');
+        await user.clear(value);
+        await user.type(value, '70');
+        expect(sheet().getByText('IPS 3.50')).toBeInTheDocument();
+        expect(sheet().getByText('14.00')).toBeInTheDocument();
+        await user.click(button('Huruf'));
+        await user.selectOptions(sheet().getByLabelText('Grade Uji'), 'D');
+        expect(sheet().getByText('IPS 1.00')).toBeInTheDocument();
+        await user.click(button('Komponen'));
+        expect(sheet().getByLabelText('Nilai UTS')).toHaveValue(50);
+        expect(sheet().getByText('IPS —')).toBeInTheDocument();
+        await user.click(button('Angka'));
+        expect(sheet().getByLabelText('Nilai angka Uji')).toHaveValue(70);
     });
 
     it('creates empty semesters, edits and deletes courses, and switches tabs with the keyboard', async () => {

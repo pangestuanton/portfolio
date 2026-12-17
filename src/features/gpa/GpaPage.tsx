@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Download, Moon, Pencil, Plus, Sun, Upload } from 'lucide-react';
+import { ArrowLeft, Calculator, Download, Moon, Pencil, Plus, Sun, Upload } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useDocumentMeta } from '../../lib/meta';
 import { themeToggleLabel, useTheme } from '../../lib/theme';
 import { calculateGpa, createCourse, createSemester, emptyGpaData } from '../gpa';
 import type { GpaCourse, GpaSemester } from '../gpa';
 import { CourseEditor, SemesterEditor } from './Editors';
-import { CourseTable, format } from './CourseTable';
+import { CourseTable } from './CourseTable';
+import { QuickCalculator } from './GradeCalculator';
+import { format } from './format';
 import { Reports } from './Reports';
 import { useAcademicData } from './useAcademicData';
 
@@ -18,7 +20,7 @@ const gpaMeta = {
     canonical: 'https://antonique.web.id/gpa',
 };
 
-type Editor = { type: 'semester'; draft: GpaSemester } | { type: 'course'; draft: GpaCourse };
+type Editor = { type: 'semester'; draft: GpaSemester } | { type: 'course'; draft: GpaCourse } | { type: 'calculator' };
 
 function upsert<T extends { id: string }>(items: T[], updated: T): T[] {
     return items.some(item => item.id === updated.id)
@@ -187,9 +189,14 @@ export function GpaPage() {
                             onClick={() => setEditor({ type: 'semester', draft: semester })}><Pencil aria-hidden="true" /></button>}
                         {semester?.period && <small>{semester.period}</small>}
                     </div>
-                    {!!semester?.courses.length && <button className="solid" onClick={addCourse} aria-label="Tambah mata kuliah">
-                        <Plus aria-hidden="true" /> Tambah<span className="desktop">mata kuliah</span>
-                    </button>}
+                    <div className="gpa-actions">
+                        <button onClick={() => setEditor({ type: 'calculator' })} aria-label="Kalkulator nilai">
+                            <Calculator aria-hidden="true" /> Kalkulator
+                        </button>
+                        {!!semester?.courses.length && <button className="solid" onClick={addCourse} aria-label="Tambah mata kuliah">
+                            <Plus aria-hidden="true" /> Tambah<span className="desktop">mata kuliah</span>
+                        </button>}
+                    </div>
                 </div>
                 <CourseTable active={active} expanded={expanded} onExpand={setExpanded} onUpdate={saveCourse}
                     onAdd={semester ? addCourse : addSemester} onRemove={removeCourse}
@@ -201,6 +208,8 @@ export function GpaPage() {
                 {(semester || warning) && <button className="quiet" onClick={reset}>Reset data</button>}
             </div>
 
+            {editor?.type === 'calculator' && <QuickCalculator semester={semester} onClose={() => setEditor(null)}
+                onApply={submitCourse} onCreate={draft => setEditor({ type: 'course', draft })} />}
             {editor?.type === 'semester' && <SemesterEditor initial={editor.draft} onCancel={() => setEditor(null)}
                 onDelete={editor.draft.id === semester?.id ? removeSemester : undefined}
                 onSave={submitSemester} />}

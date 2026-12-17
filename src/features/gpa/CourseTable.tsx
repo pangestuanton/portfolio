@@ -1,66 +1,50 @@
 import { Fragment } from 'react';
-import { ChevronDown, ChevronRight, Pencil, Plus, Trash2 } from 'lucide-react';
-import { componentWeightTotal, createComponent, gradeFromScore, inRange, validComponents, validCredits } from '../gpa';
-import type { AssessmentComponent, CourseResult, GpaCourse, SemesterResult } from '../gpa';
+import { Calculator, ChevronDown, ChevronRight, Pencil, Plus, Trash2 } from 'lucide-react';
+import { GRADE_SCALE, inRange, validComponents, validCredits } from '../gpa';
+import type { CourseResult, GpaCourse, SemesterResult } from '../gpa';
+import { GradeCalculator } from './GradeCalculator';
+import { format, formatScore } from './format';
 
-export function format(value: number | null): string {
-    return value === null ? '—' : value.toFixed(2);
+interface QuickEditProps {
+    course: GpaCourse;
+    onUpdate: (course: GpaCourse) => void;
 }
 
-interface ComponentFieldsProps {
-    components: AssessmentComponent[];
-    onChange: (items: AssessmentComponent[]) => void;
-}
-
-function ComponentFields({ components, onChange }: ComponentFieldsProps) {
-    const update = (id: string, change: Partial<AssessmentComponent>) =>
-        onChange(components.map(item => item.id === id ? { ...item, ...change } : item));
-    const total = componentWeightTotal(components);
-    const valid = validComponents(components);
+function CreditsCell({ course, onUpdate }: QuickEditProps) {
     return (
-        <div className="gpa-components">
-            <div className="gpa-fields" aria-hidden="true">
-                <span>Komponen</span><span>Bobot %</span><span>Nilai</span>
-            </div>
-            {components.map((item, index) => {
-                const name = item.name || String(index + 1);
-                return (
-                    <div key={item.id} className="gpa-fields">
-                        <input aria-label={`Nama komponen ${index + 1}`} value={item.name} placeholder="Nama"
-                            onChange={event => update(item.id, { name: event.target.value })} />
-                        <input type="number" min="0" max="100" step="any" inputMode="decimal"
-                            aria-label={`Bobot ${name}`} value={item.weight} onFocus={event => event.target.select()}
-                            onChange={event => update(item.id, { weight: Number(event.target.value) })} />
-                        <input type="number" min="0" max="100" step="any" inputMode="decimal"
-                            aria-label={`Nilai ${name}`} data-empty-score={item.score === null || undefined}
-                            value={item.score ?? ''} placeholder="—"
-                            onChange={event => update(item.id, { score: event.target.value === '' ? null : Number(event.target.value) })} />
-                        <button className="quiet" aria-label={`Hapus komponen ${name}`}
-                            onClick={() => onChange(components.filter(other => other.id !== item.id))}>
-                            <Trash2 aria-hidden="true" />
-                        </button>
-                    </div>
-                );
-            })}
-            <div className="gpa-line">
-                <button className="quiet" onClick={() => onChange([...components, createComponent()])}>
-                    <Plus aria-hidden="true" /> Tambah komponen
-                </button>
-                <span className={valid ? '' : 'danger'} role="status">
-                    Bobot {total}%{!valid && (total !== 100 ? ' · harus 100%' : ' · isi nilai dan bobot 0–100')}
-                </span>
-            </div>
+        <input className="gpa-cell" type="number" inputMode="numeric" min="1" max="30" required
+            aria-label={`SKS ${course.name}`} key={course.credits} defaultValue={course.credits}
+            onFocus={event => event.target.select()}
+            onBlur={event => {
+                const value = event.target.valueAsNumber;
+                if (validCredits(value) && value !== course.credits) onUpdate({ ...course, credits: value });
+                else event.target.value = String(course.credits);
+            }}
+            onKeyDown={event => {
+                if (event.key === 'Escape') event.currentTarget.value = String(course.credits);
+                if (event.key === 'Enter' || event.key === 'Escape') event.currentTarget.blur();
+            }} />
+    );
+}
+
+function MethodButtons({ course, onUpdate }: QuickEditProps) {
+    const methods = [
+        ['components', 'Komponen'], ['numeric', 'Angka'], ['letter', 'Huruf'],
+    ] as const;
+    return (
+        <div className="gpa-methods" role="group" aria-label="Metode penilaian">
+            {methods.map(([mode, label]) => (
+                <button key={mode} aria-pressed={course.inputMode === mode}
+                    onClick={() => onUpdate({ ...course, inputMode: mode })}>{label}</button>
+            ))}
         </div>
     );
 }
 
-function scoreLabel({ course, finalScore, grade: resultGrade }: CourseResult) {
+function scoreLabel({ course, finalScore }: CourseResult) {
     if (!validCredits(course.credits)) return 'Cek SKS';
-    if (course.inputMode === 'numeric' && course.directScore !== null && !inRange(course.directScore)) return 'Cek nilai';
-    if (course.inputMode === 'components' && !validComponents(course.components)) return 'Cek input';
-    if (finalScore === null) return '—';
-    const rounded = format(finalScore);
-    return gradeFromScore(Number(rounded)).code === resultGrade ? rounded : String(finalScore);
+    if (!validComponents(course.components)) return 'Cek input';
+    return finalScore === null ? 'Hitung' : formatScore(finalScore);
 }
 
 interface TableProps {
@@ -106,9 +90,30 @@ export function CourseTable({ active, expanded, onExpand, onEdit, onRemove, onUp
                                         </span>
                                     </button>
                                 </th>
-                                <td>{course.credits}</td>
-                                <td>{scoreLabel(result)}</td>
-                                <td><strong>{grade ?? '—'}</strong></td>
+                                <td><CreditsCell course={course} onUpdate={onUpdate} /></td>
+                                <td>
+                                    {course.inputMode === 'numeric' && <input type="number" className="gpa-cell"
+                                        min="0" max="100" step="any" inputMode="decimal" aria-label={`Nilai angka ${name}`}
+                                        placeholder="—" value={course.directScore ?? ''} onFocus={event => event.target.select()}
+                                        onChange={event => onUpdate({ ...course,
+                                            directScore: event.target.value === '' ? null : Number(event.target.value),
+                                        })} />}
+                                    {course.inputMode === 'components' && <button className="gpa-calc-link quiet"
+                                        aria-label={`Kalkulator ${name}, ${scoreLabel(result)}`}
+                                        onClick={() => onExpand(open ? null : course.id)}>
+                                        <Calculator aria-hidden="true" />{scoreLabel(result)}
+                                    </button>}
+                                    {course.inputMode === 'letter' && '—'}
+                                </td>
+                                <td>{course.inputMode === 'letter'
+                                    ? <select className="gpa-cell" aria-label={`Grade ${name}`} value={course.letter ?? ''}
+                                        onChange={event => onUpdate({ ...course,
+                                            letter: GRADE_SCALE.find(item => item.code === event.target.value)?.code ?? null,
+                                        })}>
+                                        <option value="">—</option>
+                                        {GRADE_SCALE.map(item => <option key={item.code}>{item.code}</option>)}
+                                    </select>
+                                    : <strong>{grade ?? '—'}</strong>}</td>
                                 <td>
                                     <button className="quiet" aria-label={`Edit ${name}`} onClick={() => onEdit(course)}>
                                         <Pencil aria-hidden="true" />
@@ -119,11 +124,13 @@ export function CourseTable({ active, expanded, onExpand, onEdit, onRemove, onUp
                                 </td>
                             </tr>
                             {open && <tr className="gpa-detail"><td colSpan={5}>
-                                {course.inputMode === 'components' &&
-                                    <ComponentFields components={course.components} onChange={components => onUpdate({ ...course, components })} />}
+                                <MethodButtons course={course} onUpdate={onUpdate} />
+                                {course.inputMode === 'components'
+                                    ? <GradeCalculator components={course.components} onChange={components => onUpdate({ ...course, components })} />
+                                    : <small className={course.inputMode === 'numeric' && course.directScore !== null && !inRange(course.directScore) ? 'danger' : ''}>
+                                        {course.inputMode === 'numeric' ? 'Isi nilai akhir 0–100 pada tabel.' : 'Pilih grade pada tabel.'}
+                                    </small>}
                                 <div className="gpa-marks">
-                                    <span>{course.inputMode === 'components' ? 'Komponen penilaian'
-                                        : course.inputMode === 'numeric' ? 'Nilai angka' : 'Nilai huruf'}</span>
                                     <span>Bobot grade <b>{format(result.gradePoint)}</b></span>
                                     <span>Angka mutu <b>{format(result.qualityPoints)}</b></span>
                                 </div>

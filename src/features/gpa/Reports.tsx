@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { GRADE_SCALE, minimumScoreForGrade, simulateGrade, validComponents } from '../gpa';
 import type { CourseResult, GpaSummary, GradeCode } from '../gpa';
-import { format } from './CourseTable';
+import { format } from './format';
 
 function targetHint({ course, gradePoint }: CourseResult, target: typeof GRADE_SCALE[number]) {
     if (course.inputMode !== 'components') return `Nilai minimum untuk ${target.code} adalah ${target.minimum}.`;

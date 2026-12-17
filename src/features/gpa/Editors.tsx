@@ -8,34 +8,37 @@ interface DialogProps {
     title: string;
     children: ReactNode;
     onCancel: () => void;
-    onSave: () => void;
+    onSave?: () => void;
+    saveLabel?: string;
+    saveDisabled?: boolean;
+    wide?: boolean;
     onDelete?: () => void;
 }
 
-function EditorDialog({ title, children, onCancel, onSave, onDelete }: DialogProps) {
+export function EditorDialog({ title, children, onCancel, onSave, onDelete, saveLabel = 'Simpan', saveDisabled, wide }: DialogProps) {
     const ref = useRef<HTMLDialogElement>(null);
     useLayoutEffect(() => {
         const dialog = ref.current;
         const trigger = document.activeElement;
         dialog?.showModal();
-        dialog?.querySelector('input')?.select();
+        if (!wide) dialog?.querySelector('input')?.select();
         return () => {
             dialog?.close();
             if (trigger instanceof HTMLElement) trigger.focus();
         };
-    }, []);
+    }, [wide]);
 
     return (
-        <dialog className="gpa-editor" ref={ref} aria-labelledby="editor-title" onCancel={onCancel}>
-            <form onSubmit={event => { event.preventDefault(); onSave(); }}>
+        <dialog className={wide ? 'gpa-editor gpa-wide' : 'gpa-editor'} ref={ref} aria-labelledby="editor-title" onCancel={onCancel}>
+            <form onSubmit={event => { event.preventDefault(); onSave?.(); }}>
                 <h2 id="editor-title">{title}</h2>
                 {children}
                 <div className="gpa-actions">
                     {onDelete && <button type="button" className="danger" onClick={onDelete}>
                         <Trash2 aria-hidden="true" /> Hapus
                     </button>}
-                    <button type="button" onClick={onCancel}>Batal</button>
-                    <button type="submit" className="solid">Simpan</button>
+                    <button type="button" onClick={onCancel}>{onSave ? 'Batal' : 'Tutup'}</button>
+                    {onSave && <button type="submit" className="solid" disabled={saveDisabled}>{saveLabel}</button>}
                 </div>
             </form>
         </dialog>

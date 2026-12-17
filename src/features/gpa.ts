@@ -53,14 +53,24 @@ export function createComponent(name = '', weight = 0): AssessmentComponent {
     return { id: createId(), name, weight, score: null };
 }
 
+export const WEIGHT_PRESETS = [
+    { label: 'Tugas, UTS, UAS', weights: { Tugas: 30, UTS: 30, UAS: 40 } },
+    { label: 'Tugas, Praktikum, UTS, UAS', weights: { Tugas: 20, Praktikum: 20, UTS: 30, UAS: 30 } },
+    { label: 'Tugas, Kuis, Praktikum, UTS, UAS', weights: { Tugas: 20, Kuis: 10, Praktikum: 20, UTS: 20, UAS: 30 } },
+] as const;
+
+export function applyWeights(weights: Record<string, number>, current: AssessmentComponent[] = []) {
+    return Object.entries(weights).map(([name, weight]) => {
+        const matching = current.find(item => item.name.trim().toLowerCase() === name.toLowerCase());
+        return matching ? { ...matching, weight } : createComponent(name, weight);
+    });
+}
+
 export function createCourse(): GpaCourse {
     return {
         id: createId(), name: '', code: '', credits: 3,
         inputMode: 'components', directScore: null, letter: null,
-        components: [
-            createComponent('Tugas', 20), createComponent('Kuis', 10), createComponent('Praktikum', 20),
-            createComponent('UTS', 20), createComponent('UAS', 30),
-        ],
+        components: applyWeights(WEIGHT_PRESETS[2].weights),
     };
 }
 
@@ -99,7 +109,7 @@ export function validComponents(components: AssessmentComponent[]): boolean {
 }
 
 export function scoreFromComponents(components: AssessmentComponent[]): number | null {
-    if (!validComponents(components) || components.some(item => item.score === null)) return null;
+    if (!validComponents(components) || components.some(item => item.weight > 0 && item.score === null)) return null;
     return normalize(components.reduce((sum, item) => sum + (item.score ?? 0) * item.weight, 0) / 100);
 }
 

@@ -26,6 +26,7 @@ describe('GPA domain calculations', () => {
         const complete = components.map(component => ({ ...component, score: 80 }));
         expect(scoreFromComponents(complete)).toBe(80);
         expect(minimumScoreForGrade('A', complete)).toBe(0);
+        expect(scoreFromComponents([...complete, createComponent('Opsional', 0)])).toBe(80);
     });
 
     it('calculates IPS and cumulative IPK from evaluated credits only', () => {
