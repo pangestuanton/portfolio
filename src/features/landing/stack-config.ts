@@ -1,3 +1,5 @@
+import { technicalSkills } from '../../data/portfolio';
+
 export interface StackTool {
     name: string;
     logo: string;
@@ -29,22 +31,7 @@ export const stackConfig: StackConfig = {
     techStack: {
         label: 'Tech Stack',
         note: 'Languages, frameworks, and tools I use to build.',
-        tools: [
-            { name: 'JavaScript', logo: '/assets/logos/javascript.svg' },
-            { name: 'PHP', logo: '/assets/logos/php.svg' },
-            { name: 'Python', logo: '/assets/logos/python.svg' },
-            { name: 'C++', logo: '/assets/logos/cplusplus.svg' },
-            { name: 'HTML5', logo: '/assets/logos/html5.svg' },
-            { name: 'CSS', logo: '/assets/logos/css.svg' },
-            { name: 'Laravel', logo: '/assets/logos/laravel.svg' },
-            { name: 'Tailwind CSS', logo: '/assets/logos/tailwindcss.svg' },
-            { name: 'Bootstrap', logo: '/assets/logos/bootstrap.svg' },
-            { name: 'MySQL', logo: '/assets/logos/mysql.svg' },
-            { name: 'Git', logo: '/assets/logos/git.svg' },
-            { name: 'GitHub', logo: '/assets/logos/github.svg' },
-            { name: 'VS Code', logo: '/assets/logos/vscode.svg' },
-            { name: 'Figma', logo: '/assets/logos/figma.svg' },
-        ],
+        tools: technicalSkills.flatMap(group => group.tools),
     },
     aiStack: {
         label: 'AI Development',

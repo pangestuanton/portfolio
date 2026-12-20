@@ -1,49 +1,46 @@
-import { useEffect, useLayoutEffect, type Dispatch, type SetStateAction } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
 
 /**
- * Observes .reveal elements on the active route and adds .is-visible once they
- * enter the viewport. Falls back to visible content without JS observers or
- * when the visitor prefers reduced motion.
+ * Content is visible by default. Only animate once, on entry from below.
+ * Skip the reading area and focused controls, including after a direct jump.
  */
 export function RevealManager({ pathname }: { pathname: string }) {
     useLayoutEffect(() => {
-        const root = document.documentElement;
         const motion = matchMedia('(prefers-reduced-motion: reduce)');
-        let observer: IntersectionObserver | null = null;
+        if (motion.matches || !('IntersectionObserver' in window)) return;
 
-        const revealAll = () => {
-            observer?.disconnect();
-            observer = null;
-            delete root.dataset.revealReady;
-            document.querySelectorAll('.reveal').forEach(item => item.classList.add('is-visible'));
+        const items = document.querySelectorAll<HTMLElement>('.reveal');
+        const observer = new IntersectionObserver(entries => {
+            let order = 0;
+            for (const { target, isIntersecting, boundingClientRect } of entries) {
+                if (!isIntersecting || !(target instanceof HTMLElement)) continue;
+                observer.unobserve(target);
+                if (motion.matches || target.matches(':focus-within') || boundingClientRect.top < window.innerHeight * 0.5) continue;
+                // Stagger only elements entering together, never by position in a long list.
+                target.style.setProperty('--entry-delay', `${Math.min(order++, 3) * 45}ms`);
+                target.classList.add('is-entering');
+            }
+        }, { rootMargin: '0px 0px 24px' });
+        items.forEach(item => observer.observe(item));
+
+        const onFocus = (event: FocusEvent) => {
+            if (!(event.target instanceof Element)) return;
+            const item = event.target.closest('.reveal');
+            if (!item) return;
+            observer.unobserve(item);
+            item.classList.remove('is-entering');
         };
-
-        const items = Array.from(document.querySelectorAll<HTMLElement>('.reveal:not(.is-visible)'));
-        if (motion.matches || !('IntersectionObserver' in window)) {
-            revealAll();
-        } else {
-            root.dataset.revealReady = '';
-            observer = new IntersectionObserver(
-                entries => {
-                    entries.forEach(entry => {
-                        if (!entry.isIntersecting) return;
-                        entry.target.classList.add('is-visible');
-                        observer?.unobserve(entry.target);
-                    });
-                },
-                { threshold: 0.12, rootMargin: '0px 0px -4% 0px' },
-            );
-            items.forEach(item => observer?.observe(item));
-        }
-
-        const onMotionChange = () => {
-            if (motion.matches) revealAll();
+        const stop = () => {
+            observer.disconnect();
+            items.forEach(item => item.classList.remove('is-entering'));
         };
-        motion.addEventListener?.('change', onMotionChange);
+        document.addEventListener('focusin', onFocus);
+        motion.addEventListener?.('change', stop, { once: true });
 
         return () => {
-            observer?.disconnect();
-            motion.removeEventListener?.('change', onMotionChange);
+            stop();
+            document.removeEventListener('focusin', onFocus);
+            motion.removeEventListener?.('change', stop);
         };
     }, [pathname]);
 
@@ -95,5 +92,3 @@ export function useAutoHideHeader(
         };
     }, [pathname, headerRef, isProtected]);
 }
-
-export type ActiveSectionSetter = Dispatch<SetStateAction<string>>;

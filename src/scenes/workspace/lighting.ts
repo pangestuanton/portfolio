@@ -97,8 +97,8 @@ export function createLightingController({
         }
     };
 
-    const update = (dt: number): void => {
-        const alpha = 1 - Math.exp(-dt * 6);
+    const update = (dt: number, immediate: boolean): void => {
+        const alpha = immediate ? 1 : 1 - Math.exp(-dt * 6);
         ambient.intensity += (targets.ambient - ambient.intensity) * alpha;
         hemi.intensity += (targets.hemi - hemi.intensity) * alpha;
         hemi.color.lerp(colors.hemiSky, alpha);

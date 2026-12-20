@@ -1,0 +1,55 @@
+% The generator supplies data.tex. Edit typography, spacing and section order here.
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}
+\usepackage[unicode,hidelinks]{hyperref}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\renewcommand{\familydefault}{\sfdefault}
+\definecolor{accent}{HTML}{005BB5}
+\definecolor{ink}{HTML}{1D1D1F}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\linespread{1.06}
+\hyphenpenalty=10000
+\raggedright
+
+\newcommand{\cvSection}[1]{%
+  \par\addvspace{8pt}{\fontsize{14}{16}\selectfont\bfseries\color{accent}#1\par}%
+  \nobreak\vspace{5pt}{\color{black!22}\hrule}\nobreak\vspace{4pt}}
+\newcommand{\cvEntry}[3]{%
+  \par\addvspace{6pt}\textbf{#1}\enspace #2\par\nobreak #3\par}
+\newcommand{\cvSkill}[2]{\textbf{#1}\enspace #2\par}
+\newcommand{\cvProject}[4]{\cvEntry{\href{#1}{#2}}{#3}{#4}}
+\newcommand{\cvRole}[4]{%
+  \par\addvspace{6pt}\textbf{#1}\enspace #2\par\nobreak
+  \textit{#3}\par\nobreak #4\par}
+
+\input{data}
+\hypersetup{pdftitle={\cvName{} - Resume},pdfauthor={\cvName}}
+\begin{document}
+\color{ink}
+{\fontsize{16}{18}\selectfont\bfseries \cvName\par}
+\vspace{2pt}
+{\large \cvHeadline\par}
+\vspace{5pt}
+\cvLocation\quad \cvEmail\quad \cvWebsite\par
+\cvGithub\quad \cvLinkedin\par
+\vspace{7pt}
+\cvSummary\par
+
+\cvSection{Education}
+\cvEducation
+\cvSection{Technical Skills}
+\cvSkills
+\cvSection{Projects}
+\cvProjects
+\cvSection{Organizational Experience}
+\cvExperience
+\cvSection{Achievements}
+\cvAchievements
+\end{document}

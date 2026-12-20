@@ -84,7 +84,7 @@ export function initStudyScene({ canvas, frame, signal, motion }: StudyInit): Sc
     controls.autoRotate = !motion.matches;
     controls.autoRotateSpeed = 0.6;
     controls.update();
-    allowPageScroll(canvas, signal);
+    allowPageScroll(canvas, controls, signal);
 
     // ---- theme ----
     const lightConfigs: Record<'light' | 'dark', LightConfig> = {
@@ -126,7 +126,7 @@ export function initStudyScene({ canvas, frame, signal, motion }: StudyInit): Sc
 
     const update = (dt: number): void => {
         elapsed += dt;
-        const alpha = 1 - Math.exp(-dt * 6);
+        const alpha = motion.matches ? 1 : 1 - Math.exp(-dt * 6);
         ambient.intensity += (lightTargets.ambient - ambient.intensity) * alpha;
         hemi.intensity += (lightTargets.hemi - hemi.intensity) * alpha;
         hemi.color.lerp(lightTargets.hemiSky, alpha);

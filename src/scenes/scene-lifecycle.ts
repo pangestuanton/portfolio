@@ -92,12 +92,15 @@ export function mountScene(
 }
 
 /**
- * OrbitControls cancels every wheel event on its target. Keep ordinary
- * scrolling native while allowing explicit Alt+wheel and trackpad pinch.
+ * Disable OrbitControls zoom for ordinary wheel events without swallowing
+ * the event. Restore zoom before the next touch, drag or modified wheel.
  */
-export function allowPageScroll(canvas: HTMLCanvasElement, signal: AbortSignal): void {
+export function allowPageScroll(canvas: HTMLCanvasElement, controls: { enableZoom: boolean }, signal: AbortSignal): void {
     canvas.addEventListener('wheel', event => {
-        if (!event.altKey && !event.ctrlKey) event.stopImmediatePropagation();
+        controls.enableZoom = event.altKey || event.ctrlKey;
     }, { capture: true, passive: true, signal });
+    canvas.addEventListener('wheel', () => {
+        controls.enableZoom = true;
+    }, { passive: true, signal });
     canvas.style.touchAction = 'pan-y';
 }

@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { ArrowUpRight } from 'lucide-react';
+import { profile } from '../../data/portfolio';
 
 /** Full-screen maintenance notice that locks page scrolling. */
 export function MaintenanceView() {
@@ -19,7 +20,7 @@ export function MaintenanceView() {
                 <h1 id="maintenanceTitle">This portfolio is being updated.</h1>
                 <p>I am currently updating the content and interface. In the meantime, feel free to reach me by email.</p>
                 <div className="progress-track" aria-hidden="true"><span /></div>
-                <a className="primary-button" href="mailto:pangestuanton44@gmail.com">
+                <a className="primary-button" href={`mailto:${profile.email}`}>
                     Send an email <ArrowUpRight aria-hidden="true" />
                 </a>
             </section>

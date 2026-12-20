@@ -8,10 +8,6 @@ export function isFinePointer(): boolean {
     return typeof matchMedia === 'function' && matchMedia('(hover: hover) and (pointer: fine)').matches;
 }
 
-export function scrollToTop(): void {
-    window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
-}
-
 /** Plays the shared fade/slide entrance animation through the Web Animations API. */
 export function animateIn(element: Element | null, delay = 0): void {
     if (!element || prefersReducedMotion() || typeof element.animate !== 'function') return;

@@ -16,11 +16,17 @@ Saya mahasiswa Teknik Informatika di Institut Teknologi Sumatera (ITERA). Saya m
 
 Halaman utama dibuka dengan diorama ruang kerja 3D interaktif bergaya voxel. Situs ini mendukung tema terang dan gelap serta mengikuti preferensi pengurangan animasi di perangkat pengunjung.
 
+Ikon aktif di bilah navigasi bawah mengikuti bagian yang sedang dibaca. Pilih salah satu ikon untuk langsung menuju bagian tersebut, atau pilih Home untuk kembali ke atas dan mengganti tema.
+
+Halaman utama memuat Lenis secara terpisah untuk memperhalus guliran roda mouse di desktop. Layar sentuh, keyboard, dan tautan bagian tetap menggunakan navigasi bawaan browser. Saat pengurangan gerak aktif, halaman melewati animasi masuk, transisi tema, dan pemuatan Lenis.
+
 | Bagian | Isi |
 | --- | --- |
-| [Tentang saya](https://antonique.web.id/#about) | Profil dan riwayat pendidikan |
+| [Tentang saya](https://antonique.web.id/#about) | Profil dan minat |
+| [Pendidikan](https://antonique.web.id/#education) | Riwayat pendidikan |
 | [Pengalaman](https://antonique.web.id/#experience) | Kegiatan organisasi, kepanitiaan, dan kompetisi |
 | [Keahlian](https://antonique.web.id/#skills) | Bahasa pemrograman dan alat yang saya gunakan |
+| [CV](https://antonique.web.id/resume) | Pratinjau responsif dan [unduhan PDF](https://antonique.web.id/resume.pdf) |
 | [Proyek di GitHub](https://github.com/pangestuanton?tab=repositories) | Aplikasi web, alat otomasi, dan proyek belajar |
 
 ## Tech stack situs
@@ -28,10 +34,15 @@ Halaman utama dibuka dengan diorama ruang kerja 3D interaktif bergaya voxel. Sit
 | Kebutuhan | Teknologi |
 | --- | --- |
 | Antarmuka dan navigasi | React 19, TypeScript, React Router 7 |
-| Tampilan dan ikon | CSS, Lucide React |
+| Tampilan dan interaksi | CSS, Lucide React, Lenis, Web Animations API, View Transitions API |
 | Diorama 3D | Three.js |
 | Build dan hosting | Vite 8, Vercel |
+| CV | LaTeX, pdfLaTeX, GitHub Actions |
 | Pengujian dan pemeriksaan kode | Vitest, React Testing Library, jsdom, Oxlint |
+
+## Memperbarui CV
+
+Edit data publik di [portfolio.ts](src/data/portfolio.ts) dan tata letak di [template.tex](cv/template.tex). Jalankan `npm run cv` untuk menghasilkan `dist/resume.pdf`. Build situs juga mengompilasi CV secara otomatis. [Panduan CV](docs/resume.md) menjelaskan pemasangan pdfLaTeX dan pemeriksaan teks PDF.
 
 ## Kontak
 

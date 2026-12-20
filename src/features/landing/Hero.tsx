@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 import type { CSSProperties } from 'react';
 import { ArrowDown } from 'lucide-react';
+import { education, profile } from '../../data/portfolio';
+import { DownloadCV } from '../resume/DownloadCV';
 import { SplitHeading } from '../../components/SplitHeading';
 import { attachTilt } from '../../lib/motion';
 import { WorkspaceStage } from './WorkspaceStage';
@@ -33,15 +35,16 @@ export function Hero() {
             <WorkspaceStage />
             <div className="hero-copy reveal">
                 <span className="status-chip" style={delay(0)}><span /> Open to collaboration</span>
-                <SplitHeading as="h1" text="Pangestu Anton Widodo" style={delay(70)} />
-                <p className="hero-role" style={delay(140)}>Informatics student &amp; software developer.</p>
-                <p className="hero-description" style={delay(210)}>I build practical web applications and automation systems. I currently study Informatics Engineering at ITERA while working on projects and campus initiatives.</p>
-                <div className="button-row" style={delay(280)}>
+                <SplitHeading as="h1" text={profile.name} style={delay(40)} />
+                <p className="hero-role" style={delay(100)}>{profile.role}.</p>
+                <p className="hero-description" style={delay(140)}>{profile.summary}</p>
+                <div className="button-row" style={delay(180)}>
                     <a className="primary-button" href="#projects">View projects <ArrowDown aria-hidden="true" /></a>
+                    <DownloadCV />
                 </div>
-                <dl className="quick-facts" style={delay(350)}>
-                    <div><dt>Location</dt><dd>Lampung, Indonesia</dd></div>
-                    <div><dt>Education</dt><dd>Informatics Engineering, ITERA</dd></div>
+                <dl className="quick-facts" style={delay(220)}>
+                    <div><dt>Location</dt><dd>{profile.location}</dd></div>
+                    <div><dt>Education</dt><dd>{education[0].shortProgram ?? education[0].school}</dd></div>
                 </dl>
             </div>
             <figure className="hero-photo reveal">
@@ -50,7 +53,7 @@ export function Hero() {
                     src="/assets/profile.jpg"
                     width={720}
                     height={1277}
-                    alt="Pangestu Anton Widodo"
+                    alt={profile.name}
                     fetchPriority="high"
                     data-tilt=""
                 />

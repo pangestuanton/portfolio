@@ -68,6 +68,9 @@ describe('React + Vite architecture', () => {
         for (const sourcePath of [
             'src/main.tsx', 'src/App.tsx',
             'src/features/landing/LandingPage.tsx', 'src/features/landing/SiteHeader.tsx',
+            'src/features/landing/BottomNavigation.tsx',
+            'src/features/resume/ResumePage.tsx', 'src/data/portfolio.ts',
+            'cv/template.tex', 'cv/generate.ts', '.github/workflows/resume.yml',
             'src/features/landing/Hero.tsx', 'src/features/landing/WorkspaceStage.tsx',
             'src/features/landing/PixelScene.tsx', 'src/features/landing/LandingSections.tsx',
             'src/features/landing/StackShowcase.tsx', 'src/features/landing/MaintenanceView.tsx',
@@ -77,7 +80,7 @@ describe('React + Vite architecture', () => {
             'src/scenes/study/controller.ts', 'src/scenes/study/mount.ts',
             'src/scenes/scene-lifecycle.ts', 'src/scenes/voxel.ts', 'src/scenes/scene-camera.ts', 'src/scenes/material-maps.ts',
             'src/lib/theme.tsx', 'src/lib/meta.ts', 'src/lib/motion.ts',
-            'src/components/RevealManager.tsx', 'src/components/ScrollProgress.tsx', 'src/components/BackToTop.tsx', 'src/components/SplitHeading.tsx',
+            'src/components/RevealManager.tsx', 'src/components/ScrollProgress.tsx', 'src/components/SplitHeading.tsx',
             'src/styles/tokens.css', 'src/styles/styles.css', 'src/styles/interactions.css', 'src/styles/schedule.css', 'src/styles/love.css',
         ]) {
             expect(existsSync(join(root, sourcePath)), sourcePath).toBe(true);
@@ -85,6 +88,8 @@ describe('React + Vite architecture', () => {
 
         const app = read('src/App.tsx');
         expect(app).toContain('path="/"');
+        expect(app).toContain('path="/resume"');
+        expect(read('public/sitemap.xml')).toContain('https://antonique.web.id/resume');
         expect(app).toContain('path="/love"');
         expect(app).toContain('path="/schedule"');
         expect(app).toContain('path="/gpa"');
@@ -139,10 +144,13 @@ describe('React + Vite architecture', () => {
             rewrites: { source: string; destination: string }[];
             headers: { source: string; headers: { key: string; value: string }[] }[];
         };
-        expect(config.buildCommand).toBe('npm run build');
+        expect(config.buildCommand).toBe('bash cv/vercel-build.sh');
+        expect(read('cv/vercel-build.sh')).toContain('npm run build');
         expect(config.outputDirectory).toBe('dist');
         expect(config.cleanUrls).toBe(true);
         expect(config.rewrites).toEqual(expect.arrayContaining([
+            { source: '/resume', destination: '/' },
+            { source: '/resume/', destination: '/' },
             { source: '/love', destination: '/' },
             { source: '/love/', destination: '/' },
             { source: '/schedule', destination: '/' },
@@ -175,6 +183,7 @@ describe('React + Vite architecture', () => {
                 });
 
             expect(files).toContain('index.html');
+            expect(readFileSync(join(outDir, 'resume.pdf')).subarray(0, 5).toString()).toBe('%PDF-');
             expect(files).toEqual(expect.arrayContaining([
                 'favicon.svg', 'robots.txt', 'sitemap.xml', 'site.webmanifest', 'googlea78a7b5bdba3fd8d.html',
                 'love/moments.json', 'assets/profile.jpg', 'assets/moments/graduate.jpg',
@@ -187,7 +196,7 @@ describe('React + Vite architecture', () => {
             for (const file of files) {
                 expect(file).not.toMatch(/^(docs|tests|scripts|src|schedule|css|js)\//);
                 expect(file).not.toMatch(/^(love\/index\.html|love\/app\.js|schedule\/index\.html|schedule\/study)/);
-                expect(file).not.toMatch(/\.(md|map|mjs)$/);
+                expect(file).not.toMatch(/\.(md|map|mjs|tex|aux|log|out|ts|sh)$/);
             }
 
             const builtHtml = readFileSync(join(outDir, 'index.html'), 'utf8');

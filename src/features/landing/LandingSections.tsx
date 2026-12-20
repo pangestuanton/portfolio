@@ -1,7 +1,6 @@
-import type { CSSProperties } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { SplitHeading } from '../../components/SplitHeading';
-import { experienceEntries } from './content';
+import { education, experienceEntries, profile, projects } from '../../data/portfolio';
 import { StackShowcase } from './StackShowcase';
 
 /** About, education, experience, stack, projects and contact sections. */
@@ -29,22 +28,24 @@ export function LandingSections() {
                 </header>
                 <article className="education-panel reveal">
                     <div className="education-entries">
-                        <div className="education-current">
-                            <div>
-                                <span className="mono">2025 - present</span>
-                                <h3>Institut Teknologi Sumatera</h3>
-                                <p>Bachelor of Informatics Engineering · <a href="https://if.itera.ac.id" target="_blank" rel="noopener noreferrer">if.itera.ac.id</a></p>
+                        {education.map(item => (
+                            <div key={item.school} className={item.status ? 'education-current' : undefined}>
+                                <div>
+                                    <span className="mono">{item.date}</span>
+                                    <h3>{item.school}</h3>
+                                    <p>
+                                        {item.program}
+                                        {item.url && <> · <a href={item.url} target="_blank" rel="noopener noreferrer">{new URL(item.url).hostname}</a></>}
+                                    </p>
+                                </div>
+                                {item.status && (
+                                    <dl>
+                                        <div><dt>Focus</dt><dd>{item.focus}</dd></div>
+                                        <div><dt>Status</dt><dd>{item.status}</dd></div>
+                                    </dl>
+                                )}
                             </div>
-                            <dl>
-                                <div><dt>Focus</dt><dd>Web, software, AI</dd></div>
-                                <div><dt>Status</dt><dd>Active student</dd></div>
-                            </dl>
-                        </div>
-                        <div>
-                            <span className="mono">2022 - 2025</span>
-                            <h3>SMA Negeri 1 Sumberejo</h3>
-                            <p>Focused on science and technology learning through the Merdeka curriculum.</p>
-                        </div>
+                        ))}
                     </div>
                 </article>
             </section>
@@ -56,12 +57,8 @@ export function LandingSections() {
                 </header>
                 <div className="experience-list">
                     {experienceEntries.map((entry, index) => (
-                        <article
-                            className="experience-item reveal"
-                            key={entry.title}
-                            style={{ '--reveal-delay': `${index * 70}ms` } as CSSProperties}
-                        >
-                            <div className="experience-index" aria-hidden="true">{entry.index}</div>
+                        <article className="experience-item reveal" key={entry.title}>
+                            <div className="experience-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</div>
                             <div className="experience-content">
                                 <div className="item-meta">
                                     <span className="mono">{entry.date}</span>
@@ -96,11 +93,17 @@ export function LandingSections() {
                 </header>
                 <article className="project-panel reveal">
                     <div className="project-copy">
-                        <span className="mono">github.com/pangestuanton</span>
-                        <h3>Explore the repositories.</h3>
-                        <p>Web applications, automation tools, and learning projects are published on my GitHub profile.</p>
+                        {projects.map(project => (
+                            <div className="project-row" key={project.url}>
+                                <span className="mono">{project.stack}</span>
+                                <h3><a href={project.url} target="_blank" rel="noopener noreferrer">
+                                    {project.title} <ArrowUpRight aria-hidden="true" />
+                                </a></h3>
+                                <p>{project.description}</p>
+                            </div>
+                        ))}
                         <div className="button-row">
-                            <a className="primary-button" href="https://github.com/pangestuanton" target="_blank" rel="noopener noreferrer">
+                            <a className="primary-button" href={profile.github} target="_blank" rel="noopener noreferrer">
                                 View GitHub <ArrowUpRight aria-hidden="true" />
                             </a>
                         </div>
@@ -113,13 +116,13 @@ export function LandingSections() {
                     <p className="section-label">Contact</p>
                     <SplitHeading as="h2" text="Want to discuss a project or opportunity?" />
                     <p>I am open to conversations about web development, project collaboration, and learning opportunities.</p>
-                    <a className="contact-link" href="mailto:pangestuanton44@gmail.com">
-                        pangestuanton44@gmail.com <ArrowUpRight aria-hidden="true" />
+                    <a className="contact-link" href={`mailto:${profile.email}`}>
+                        {profile.email} <ArrowUpRight aria-hidden="true" />
                     </a>
                     <div className="social-row">
-                        <a href="https://www.linkedin.com/in/pangestuanton" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-                        <a href="https://github.com/pangestuanton" target="_blank" rel="noopener noreferrer">GitHub</a>
-                        <a href="https://www.instagram.com/pangestuanton_" target="_blank" rel="noopener noreferrer">Instagram</a>
+                        <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                        <a href={profile.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+                        <a href={profile.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>
                     </div>
                 </div>
             </section>

@@ -104,7 +104,6 @@ if (!window.requestAnimationFrame) {
 function resetDocument(): void {
     document.documentElement.lang = 'en';
     document.documentElement.removeAttribute('data-theme');
-    document.documentElement.removeAttribute('data-reveal-ready');
     document.body.className = '';
     document.body.removeAttribute('style');
     delete document.body.dataset.themeDark;

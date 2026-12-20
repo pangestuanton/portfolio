@@ -22,7 +22,7 @@ export function SplitHeading({ as: Tag, text, id, className, style }: SplitHeadi
                     <span
                         className="text-word"
                         aria-hidden="true"
-                        style={{ '--word-delay': `${index * 45}ms` } as CSSProperties}
+                        style={{ '--word-delay': `${Math.min(index, 6) * 32}ms` } as CSSProperties}
                     >
                         {word}
                     </span>

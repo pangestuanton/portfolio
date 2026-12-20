@@ -97,7 +97,7 @@ export function createWorkspace({ canvas, tooltip, motion, signal }: WorkspaceIn
     controls.autoRotate = !motion.matches;
     controls.autoRotateSpeed = 1;
     controls.update();
-    allowPageScroll(canvas, signal);
+    allowPageScroll(canvas, controls, signal);
 
     let zoomTarget = camera.zoom;
     controls.addEventListener('change', () => {
@@ -164,8 +164,8 @@ export function createWorkspace({ canvas, tooltip, motion, signal }: WorkspaceIn
         if (!tooltip) return;
         const rect = canvas.getBoundingClientRect();
         const point = item.center.clone().project(camera);
-        tooltip.style.left = `${(point.x * 0.5 + 0.5) * rect.width + rect.left}px`;
-        tooltip.style.top = `${(-point.y * 0.5 + 0.5) * rect.height + rect.top}px`;
+        tooltip.style.left = `${(point.x * 0.5 + 0.5) * rect.width}px`;
+        tooltip.style.top = `${(-point.y * 0.5 + 0.5) * rect.height}px`;
     };
     const setHover = (item: InteractiveItem | null): void => {
         hovered = item;
@@ -238,7 +238,7 @@ export function createWorkspace({ canvas, tooltip, motion, signal }: WorkspaceIn
         elapsed += dt;
 
         // smooth day/night lighting + material theme transition (preallocated colors)
-        lighting.update(dt);
+        lighting.update(dt, motion.matches);
 
         // smooth wheel/pinch zoom interpolation toward the controls' target
         camera.zoom += (zoomTarget - camera.zoom) * (1 - Math.exp(-dt * 10));

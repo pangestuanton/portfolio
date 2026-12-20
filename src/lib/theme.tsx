@@ -1,5 +1,7 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
+import { flushSync } from 'react-dom';
+import { prefersReducedMotion } from './motion';
 
 export type Theme = 'light' | 'dark';
 
@@ -44,7 +46,7 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 export function ThemeProvider({ children }: { children: ReactNode }) {
     const [theme, setTheme] = useState<Theme>(initialTheme);
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         document.documentElement.dataset.theme = theme;
         applyThemeColor(theme);
     }, [theme]);
@@ -69,15 +71,22 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     }, []);
 
     const toggleTheme = useCallback(() => {
-        setTheme(current => {
-            const next: Theme = current === 'dark' ? 'light' : 'dark';
+        const apply = () => {
+            const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+            setTheme(next);
             try {
                 localStorage.setItem(STORAGE_KEY, next);
             } catch {
                 /* Theme remains usable without storage. */
             }
-            return next;
-        });
+        };
+
+        if (prefersReducedMotion() || !document.startViewTransition) {
+            apply();
+            return;
+        }
+        // Commit the icon, palette and browser theme color in the same snapshot.
+        document.startViewTransition(() => flushSync(apply));
     }, []);
 
     const value = useMemo<ThemeContextValue>(

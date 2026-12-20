@@ -85,27 +85,52 @@ describe('landing route', () => {
         expect(localStorage.getItem('portfolio-theme')).toBe('light');
     });
 
-    it('opens the mobile menu, marks it accessible, locks scroll and closes on Escape with focus restored', async () => {
-        const user = userEvent.setup();
+    it('links every portfolio section from the bottom bar in reading order', () => {
         renderAt('/');
-        const toggle = screen.getByRole('button', { name: 'Open menu' });
-        const menu = document.getElementById('mobileMenu');
-        expect(menu).toHaveAttribute('aria-hidden', 'true');
-        expect(menu).toHaveAttribute('inert');
+        const nav = screen.getByRole('navigation', { name: 'Main navigation' });
+        const links = within(nav).getAllByRole('link');
+        const sections = document.querySelectorAll('main > section[id]');
+        expect(links).toHaveLength(sections.length);
+        links.forEach((link, index) => {
+            expect(link).toHaveAttribute('href', `#${sections[index].id}`);
+            expect(link).toHaveAccessibleName();
+            expect(link.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+        });
+        expect(within(nav).getByRole('link', { current: 'location' })).toHaveAccessibleName('Home');
+    });
 
-        await user.click(toggle);
-        expect(menu).toHaveClass('mobile-menu', 'open');
-        expect(menu).toHaveAttribute('aria-hidden', 'false');
-        expect(menu).not.toHaveAttribute('inert');
-        expect(document.body).toHaveClass('menu-open');
-        expect(screen.getByRole('button', { name: 'Close menu' })).toHaveAttribute('aria-expanded', 'true');
+    it('scrolls to a section when opening a direct portfolio link', () => {
+        const scroll = vi.spyOn(Element.prototype, 'scrollIntoView');
+        renderAt('/#education');
+        expect(scroll.mock.contexts).toContain(document.getElementById('education'));
+    });
 
-        await user.keyboard('{Escape}');
-        expect(menu).not.toHaveClass('open');
-        expect(menu).toHaveAttribute('aria-hidden', 'true');
-        expect(menu).toHaveAttribute('inert');
-        expect(document.body).not.toHaveClass('menu-open');
-        expect(screen.getByRole('button', { name: 'Open menu' })).toHaveFocus();
+    it('tracks scrolling in both directions, including a short Contact section at the bottom', async () => {
+        vi.stubGlobal('innerHeight', 1000);
+        vi.spyOn(document.documentElement, 'scrollHeight', 'get').mockReturnValue(6550);
+        renderAt('/');
+        const nav = within(screen.getByRole('navigation', { name: 'Main navigation' }));
+        document.querySelectorAll('main > section[id]').forEach((section, index) => {
+            vi.spyOn(section, 'getBoundingClientRect').mockImplementation(
+                () => new DOMRect(0, index * 1000 - window.scrollY, 800, 1000),
+            );
+        });
+        window.dispatchEvent(new Event('resize'));
+
+        async function scrollTo(y: number, label: string) {
+            vi.stubGlobal('scrollY', y);
+            window.dispatchEvent(new Event('scroll'));
+            await waitFor(() => expect(nav.getByRole('link', { current: 'location' })).toHaveAccessibleName(label));
+        }
+
+        await scrollTo(750, 'About');
+        await scrollTo(1800, 'Education');
+        await scrollTo(2800, 'Experience');
+        await scrollTo(3800, 'Stack');
+        await scrollTo(4800, 'Projects');
+        await scrollTo(5550, 'Contact');
+        await scrollTo(5000, 'Projects');
+        await scrollTo(0, 'Home');
     });
 
     it('runs the pixel-art animation and exposes the replay control', async () => {

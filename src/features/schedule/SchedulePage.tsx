@@ -161,7 +161,7 @@ export function SchedulePage() {
                         <StudyStage />
                     </header>
 
-                    <section className="genap-soon" id="genapComingSoon" aria-labelledby="genapTitle">
+                    <section className="genap-soon reveal" id="genapComingSoon" aria-labelledby="genapTitle">
                         <p className="section-label">Ruang untuk berdua</p>
                         <h2 id="genapTitle">Semester Genap <span>segera hadir</span></h2>
                         <p className="genap-copy">
