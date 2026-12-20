@@ -31,20 +31,27 @@ export const education = [
 
 export const technicalSkills = [
     { group: 'Languages', tools: [
+        { name: 'TypeScript', logo: '/assets/logos/typescript.svg' },
         { name: 'JavaScript', logo: '/assets/logos/javascript.svg' },
         { name: 'PHP', logo: '/assets/logos/php.svg' },
         { name: 'Python', logo: '/assets/logos/python.svg' },
         { name: 'C++', logo: '/assets/logos/cplusplus.svg' },
     ] },
     { group: 'Web development', tools: [
-        { name: 'HTML5', logo: '/assets/logos/html5.svg' },
-        { name: 'CSS', logo: '/assets/logos/css.svg' },
+        { name: 'React', logo: '/assets/logos/react.svg' },
+        { name: 'Next.js', logo: '/assets/logos/nextdotjs.svg' },
         { name: 'Laravel', logo: '/assets/logos/laravel.svg' },
         { name: 'Tailwind CSS', logo: '/assets/logos/tailwindcss.svg' },
         { name: 'Bootstrap', logo: '/assets/logos/bootstrap.svg' },
+        { name: 'Three.js', logo: '/assets/logos/threedotjs.svg' },
+        { name: 'HTML5', logo: '/assets/logos/html5.svg' },
+        { name: 'CSS', logo: '/assets/logos/css.svg' },
     ] },
     { group: 'Database and tools', tools: [
         { name: 'MySQL', logo: '/assets/logos/mysql.svg' },
+        { name: 'Supabase', logo: '/assets/logos/supabase.svg' },
+        { name: 'Node.js', logo: '/assets/logos/nodedotjs.svg' },
+        { name: 'Vite', logo: '/assets/logos/vite.svg' },
         { name: 'Git', logo: '/assets/logos/git.svg' },
         { name: 'GitHub', logo: '/assets/logos/github.svg' },
         { name: 'VS Code', logo: '/assets/logos/vscode.svg' },
@@ -60,10 +67,10 @@ export const projects = [
         description: 'Splits shared expenses by item, reads receipts and calculates how much each group member owes.',
     },
     {
-        title: 'Graph ITERA Campus Navigator',
-        stack: 'JavaScript, HTML, CSS',
-        url: `${profile.github}/visual-graph`,
-        description: "Maps campus buildings as a weighted graph and uses Dijkstra's algorithm to find the shortest route.",
+        title: 'GeoVerse',
+        stack: 'Next.js, TypeScript, Supabase, Tailwind CSS',
+        url: `${profile.github}/geoverse`,
+        description: 'Environmental education platform for geothermal literacy and green action logging, with points, badges, and an AI learning assistant.',
     },
     {
         title: 'Personal Portfolio',

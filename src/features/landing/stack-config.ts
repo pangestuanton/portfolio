@@ -30,7 +30,7 @@ export interface StackConfig {
 export const stackConfig: StackConfig = {
     techStack: {
         label: 'Tech Stack',
-        note: 'Languages, frameworks, and tools I use to build.',
+        note: 'TypeScript-first languages, frameworks, and tools I build with.',
         tools: technicalSkills.flatMap(group => group.tools),
     },
     aiStack: {
