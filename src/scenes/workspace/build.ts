@@ -24,6 +24,8 @@ export interface WindowRef {
 
 export interface WorkspaceRefs {
     codeScreens: ScreenRef[];
+    bedding: THREE.Group;
+    mug: THREE.Group;
     cursor: THREE.Mesh;
     steam: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>[];
     routerLeds: THREE.Mesh[];
@@ -176,9 +178,14 @@ export function buildScene(ctx: WorkspaceSceneContext): WorkspaceRefs {
     builder.box('keyboardBase', -7, 16, -14, 6, 1, 3);
     builder.box('keyboardKey', -6, 17, -13, 4, 1, 2);
     builder.box('dark', 0, 16, -13, 2, 1, 2); // mouse
-    builder.box('mug', -5, 16, -12, 2, 3, 2);
-    builder.box('coffee', -4, 19, -11, 1, 1, 1);
-    builder.box('mug', -2, 17, -11, 1, 2, 1); // handle
+    // Mug is its own group so the character can pick it up and take a sip;
+    // voxelMesh reuses the shared unit geometry, so nothing extra to dispose.
+    const mug = new THREE.Group();
+    mug.position.set(-4 * UNIT, 16 * UNIT, -11 * UNIT);
+    mug.add(voxelMesh(mat('mug'), -1, 0, -1, 2, 3, 2));
+    mug.add(voxelMesh(mat('coffee'), 0, 3, 0, 1, 1, 1));
+    mug.add(voxelMesh(mat('mug'), 2, 1, 0, 1, 2, 1)); // handle
+    sceneGroup.add(mug);
     builder.box('paper', -3, 16, -15, 3, 1, 4); // notebook
 
     // ---- desk lamp ----
@@ -224,12 +231,17 @@ export function buildScene(ctx: WorkspaceSceneContext): WorkspaceRefs {
         routerLeds.push(led);
     }
 
-    // ---- bed ----
-    builder.box('bedFrame', 8, 0, -20, 18, 4, 10);
-    builder.box('mattress', 8, 4, -20, 18, 3, 10);
-    builder.box('blanket', 8, 7, -19, 18, 2, 7);
-    builder.box('pillow', 10, 7, -19, 5, 2, 3);
-    builder.box('pillow', 18, 7, -19, 5, 2, 3);
+    // ---- bed: single 90 x 200 cm (18 x 40 units) ----
+    builder.box('bedFrame', 8, 0, -20, 18, 4, 40);
+    // Bedding lives in its own group so the green mattress can breathe gently
+    // in the render loop. voxelMesh reuses the shared unit geometry, so the
+    // batched frame stays put and there is no per-piece geometry to dispose.
+    const bedding = new THREE.Group();
+    bedding.add(voxelMesh(mat('mattress'), 8, 4, -20, 18, 3, 40));
+    bedding.add(voxelMesh(mat('blanket'), 8, 7, -11, 18, 2, 29));
+    bedding.add(voxelMesh(mat('pillow'), 8, 7, -20, 8, 2, 9));
+    bedding.add(voxelMesh(mat('pillow'), 18, 7, -20, 8, 2, 9));
+    sceneGroup.add(bedding);
 
     // ---- bedside table + technical books ----
     builder.box('woodLight', 27, 6, -15, 4, 1, 4);
@@ -292,10 +304,10 @@ export function buildScene(ctx: WorkspaceSceneContext): WorkspaceRefs {
     builder.box('plantPot', -26, 20, -2, 3, 3, 3); // on bookshelf top
     builder.box('plantGreenDark', -25, 23, -1, 5, 3, 5);
     builder.box('plantGreen', -24, 26, 0, 3, 2, 3);
-    builder.box('plantPot', 24, 0, 10, 3, 3, 3); // floor plant near bed
-    builder.box('plantGreenDark', 24, 3, 10, 3, 3, 3);
-    builder.box('plantGreenLight', 24, 6, 10, 1, 3, 1);
-    builder.box('plantGreen', 25, 8, 11, 3, 1, 3);
+    builder.box('plantPot', 24, 0, 20, 3, 3, 3); // floor plant at the foot of the bed
+    builder.box('plantGreenDark', 24, 3, 20, 3, 3, 3);
+    builder.box('plantGreenLight', 24, 6, 20, 1, 3, 1);
+    builder.box('plantGreen', 25, 8, 21, 3, 1, 3);
 
     // ---- headphones (resting on the desk, mapped to contact) ----
     builder.box('headphones', 0, 17, -16, 3, 1, 2);
@@ -316,12 +328,12 @@ export function buildScene(ctx: WorkspaceSceneContext): WorkspaceRefs {
     };
     addShadow(-11, -14, 28, 13); // desk
     addShadow(-9, -4, 16, 14); // chair + character
-    addShadow(17, -15, 24, 16); // bed
+    addShadow(17, 0, 24, 44); // bed (90 x 200 cm)
     addShadow(-26, 2, 8, 16); // bookshelf
     addShadow(27, -13, 8, 8); // bedside table
 
     // ---- character ----
-    buildCharacter({ mat, builder, addInteractive, animated, sceneGroup });
+    buildCharacter({ mat, builder, addInteractive, animated, sceneGroup, mug });
 
     // ---- terminal cursor (blinking) ----
     const cursor = new THREE.Mesh(
@@ -353,6 +365,8 @@ export function buildScene(ctx: WorkspaceSceneContext): WorkspaceRefs {
 
     return {
         codeScreens: [{ material: codeScreen.material as THREE.MeshBasicMaterial, textures: codeTextures }],
+        bedding,
+        mug,
         cursor,
         steam,
         routerLeds,

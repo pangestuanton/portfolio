@@ -27,6 +27,7 @@ svg { width: 18px; height: 18px; stroke-width: 1.8; }
 .portfolio-header .brand { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 16px; letter-spacing: -.035em; }
 .portfolio-header img { border-radius: 50%; object-fit: cover; object-position: 50% 65%; }
 .portfolio-header .icon-button { width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%; color: var(--text); }
+.portfolio-actions { display: flex; align-items: center; gap: 10px; }
 
 .hero.container { min-height: 100svh; scroll-margin-top: 80px; padding-top: 28px; padding-bottom: 60px; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 46px; }
 .workspace-stage, .study-stage { min-width: 0; grid-template-columns: minmax(0, 1fr); }
@@ -195,7 +196,7 @@ footer svg { width: 14px; }
 }
 
 @supports not (backdrop-filter: blur(2px)) {
-    .nav-shell, .toast { background: var(--surface-solid); }
+    .nav-shell, .toast, .landing-nav, .landing-header::before { background: var(--surface-solid); }
 }
 
 /* --- 3D voxel workspace --- */

@@ -5,8 +5,7 @@ import { profile } from '../../data/portfolio';
 import { useDocumentMeta } from '../../lib/meta';
 import { ScrollProgress } from '../../components/ScrollProgress';
 import { RevealManager } from '../../components/RevealManager';
-import { BottomNavigation } from './BottomNavigation';
-import { SiteHeader } from './SiteHeader';
+import { LandingNavigation } from './LandingNavigation';
 import { Hero } from './Hero';
 import { LandingSections } from './LandingSections';
 import { MaintenanceView } from './MaintenanceView';
@@ -38,8 +37,7 @@ export function LandingPage() {
             <RevealManager pathname="/" />
             <div id="siteContent">
                 <a className="portfolio-skip" href="#home">Skip to content</a>
-                <SiteHeader />
-                <BottomNavigation />
+                <LandingNavigation />
                 <main>
                     <Hero />
                     <LandingSections />

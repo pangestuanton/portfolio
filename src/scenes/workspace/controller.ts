@@ -232,7 +232,9 @@ export function createWorkspace({ canvas, tooltip, motion, signal }: WorkspaceIn
     let codeIndex = 0;
     let lastCodeSwitch = 0;
     let lastMinute = -1;
+    let characterSettled = false;
     const steamBase = refs.steam.map(puff => puff.position.y);
+    const mugRest = refs.mug.position.clone();
 
     const update = (dt: number): void => {
         elapsed += dt;
@@ -244,8 +246,15 @@ export function createWorkspace({ canvas, tooltip, motion, signal }: WorkspaceIn
         camera.zoom += (zoomTarget - camera.zoom) * (1 - Math.exp(-dt * 10));
         if (Math.abs(zoomTarget - camera.zoom) > 0.0005) camera.updateProjectionMatrix();
 
+        // the green mattress settles with a slow, subtle breathing motion;
+        // under reduced motion it rests flat at its original position
+        const breath = motion.matches ? 0 : Math.sin(elapsed * ((2 * Math.PI) / 6));
+        refs.bedding.position.y = breath * 0.12 * UNIT;
+
         if (!motion.matches) {
-            // delta-time idle: breathing, typing, head glances, posture drift
+            characterSettled = false;
+            // delta-time idle: breathing, typing, breaks (coffee, stretch,
+            // thinking, looking around), head glances, posture drift
             characterAnimator?.update(dt);
             // blinking terminal cursor
             refs.cursor.visible = Math.floor(elapsed * 1.6) % 2 === 0;
@@ -253,11 +262,13 @@ export function createWorkspace({ canvas, tooltip, motion, signal }: WorkspaceIn
             refs.routerLeds.forEach((led, i) => {
                 led.visible = (Math.floor(elapsed * 1.4) + i) % 3 !== 0;
             });
-            // coffee steam
+            // coffee steam fades out while the mug is lifted off the desk
+            const mugLift = refs.mug.position.distanceTo(mugRest);
+            const steamFade = Math.max(0, 1 - mugLift / (2 * UNIT));
             refs.steam.forEach((puff, i) => {
                 const phase = (elapsed * 0.4 + i / refs.steam.length) % 1;
                 puff.position.y = steamBase[i] + phase * 1.4 * UNIT;
-                puff.material.opacity = Math.sin(phase * Math.PI) * 0.32;
+                puff.material.opacity = Math.sin(phase * Math.PI) * 0.32 * steamFade;
             });
             // slowly cycle the source code on the main monitor
             if (elapsed - lastCodeSwitch > 9) {
@@ -266,6 +277,12 @@ export function createWorkspace({ canvas, tooltip, motion, signal }: WorkspaceIn
                 codeIndex = (codeIndex + 1) % screen.textures.length;
                 screen.material.map = screen.textures[codeIndex];
             }
+        } else if (!characterSettled) {
+            // Reduced motion turned on mid-activity: settle the pose and put
+            // the mug back on the desk instead of freezing it mid-air.
+            characterSettled = true;
+            characterAnimator?.reset();
+            refs.steam.forEach(puff => { puff.material.opacity = 0; });
         }
 
         // functional wall clock (skips continuous motion under reduced-motion)

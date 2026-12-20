@@ -9,15 +9,16 @@ export interface CharacterContext {
     addInteractive: (hitbox: InteractiveHitbox) => void;
     animated: { character?: Character };
     sceneGroup: THREE.Group;
+    mug: THREE.Group;
 }
 
 // A seated voxel developer with black curly hair and a casual flannel shirt.
 // Static body voxels go into the shared instanced batch; the torso, head and
 // arms are individual groups so they can animate subtly (breathing, typing,
-// head glances, posture shifts). Torso, arms and head share one waist pivot
-// so the upper body moves as a connected whole.
+// head glances, posture shifts, taking a coffee break). Torso, arms and head
+// share one waist pivot so the upper body moves as a connected whole.
 export function buildCharacter(ctx: CharacterContext): void {
-    const { mat, builder, addInteractive, animated, sceneGroup } = ctx;
+    const { mat, builder, addInteractive, animated, sceneGroup, mug } = ctx;
 
     // Character sits on the chair, facing -Z (toward the monitors).
     const cx = -9;
@@ -81,6 +82,7 @@ export function buildCharacter(ctx: CharacterContext): void {
     torso.add(head);
 
     // ---- arms (animated groups, parented to the torso pivot) ----
+    const arms: THREE.Group[] = [];
     const elbows: THREE.Group[] = [];
     for (const side of [-1, 1]) {
         const arm = new THREE.Group();
@@ -95,11 +97,12 @@ export function buildCharacter(ctx: CharacterContext): void {
         elbow.add(voxelMesh(mat('skin'), -1, 1, -8, 2, 2, 8));
         elbow.add(voxelMesh(mat('skin'), -1, 2, -9, 2, 2, 2));
         arm.add(elbow);
+        arms.push(arm);
         elbows.push(elbow);
         torso.add(arm);
     }
 
-    animated.character = { torso, head, elbows };
+    animated.character = { torso, head, arms, elbows, mug };
 
     // Whole-character hit area for "About".
     addInteractive({ id: 'character', label: 'About me', target: '#about', x: cx - 4, y: 0, z: cz - 8, w: 8, h: 28, d: 10 });

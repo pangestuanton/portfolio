@@ -99,6 +99,19 @@ describe('landing route', () => {
         expect(within(nav).getByRole('link', { current: 'location' })).toHaveAccessibleName('Home');
     });
 
+    it('mirrors every section in the desktop header navigation', () => {
+        renderAt('/');
+        const nav = screen.getByRole('navigation', { name: 'Section navigation' });
+        const links = within(nav).getAllByRole('link');
+        const sections = document.querySelectorAll('main > section[id]');
+        expect(links).toHaveLength(sections.length);
+        links.forEach((link, index) => {
+            expect(link).toHaveAttribute('href', `#${sections[index].id}`);
+            expect(link).toHaveAccessibleName();
+        });
+        expect(within(nav).getByRole('link', { current: 'location' })).toHaveAccessibleName('Home');
+    });
+
     it('scrolls to a section when opening a direct portfolio link', () => {
         const scroll = vi.spyOn(Element.prototype, 'scrollIntoView');
         renderAt('/#education');
