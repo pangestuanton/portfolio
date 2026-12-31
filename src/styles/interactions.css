@@ -165,19 +165,18 @@ html {
         animation-delay: calc(var(--entry-delay, 0ms) + var(--reveal-delay, 0ms) + var(--word-delay, 0ms));
     }
     .is-entering .text-word { animation-duration: 380ms; }
-    .contact-section .is-entering > :is(.contact-link, .social-row) { --reveal-delay: 120ms; }
+    .contact-section .is-entering > :is(.contact-email, .social-row) { --reveal-delay: 120ms; }
     :is(.primary-button, .contact-link, .inline-link, .pixel-replay, footer a) svg {
         transition: transform var(--duration-quick) var(--ease-standard);
     }
     :is(.primary-button, .secondary-button):active { transform: scale(.97); }
+    .experience-list { animation: reveal-entry var(--duration-standard) var(--ease-enter); }
     .social-row a { transition: color var(--duration-fast); }
-    .contact-link { transition: border-color var(--duration-quick); }
 }
 dialog { overscroll-behavior: contain; }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     .hero .primary-button:hover svg { transform: translateY(2px); }
     :is(.project-copy .primary-button, .contact-link):hover svg { transform: translate(2px, -2px); }
-    .contact-link:hover { border-color: var(--contact-text-soft); }
     .inline-link:hover svg { transform: translate(2px, 2px); }
     footer a:hover svg { transform: translateY(-2px); }
     .pixel-replay:hover svg { transform: rotate(-35deg); }
@@ -191,4 +190,15 @@ dialog { overscroll-behavior: contain; }
     .pixel-replay { display: none; }
     .primary-button:hover, .secondary-button:hover, .icon-button:active { transform: none; }
     ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
+@media (min-width: 768px) and (max-width: 999px) {
+    .landing-header { width: calc(100% - var(--space-8)); }
+    .landing-header .brand { font-size: 0; gap: 0; min-width: 44px; }
+    .landing-nav a { padding: var(--space-3) var(--space-2); }
+    .landing-header .resume-link { margin-right: 0; }
+}
+@media (max-width: 374px) {
+    .landing-header .brand { font-size: 14px; gap: var(--space-1); }
+    .landing-header .resume-link { margin-right: 0; }
 }

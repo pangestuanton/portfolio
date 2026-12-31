@@ -27,7 +27,9 @@ Halaman utama memuat Lenis secara terpisah untuk memperhalus guliran roda mouse 
 | [Pengalaman](https://antonique.web.id/#experience) | Kegiatan organisasi, kepanitiaan, dan kompetisi |
 | [Keahlian](https://antonique.web.id/#skills) | Bahasa pemrograman dan alat yang saya gunakan |
 | [CV](https://antonique.web.id/resume) | Pratinjau responsif dan [unduhan PDF](https://antonique.web.id/resume.pdf) |
-| [Proyek di GitHub](https://github.com/pangestuanton?tab=repositories) | Aplikasi web, alat otomasi, dan proyek belajar |
+| [Proyek](https://antonique.web.id/#projects) | [404: Logic Not Found](https://www.tiktok.com/@404_logic_not) dan repositori GitHub |
+
+Dua kartu proyek diatur di [content.ts](src/features/landing/content.ts). Untuk mengganti ikon pratinjau kanal TikTok, simpan gambar 16:9 di `public/assets/projects/404-logic.webp` lalu tambahkan `cover: '/assets/projects/404-logic.webp'` pada entri kanal. Daftar repositori di bawah kedua kartu memakai data proyek yang sama dengan CV.
 
 ## Tech stack situs
 

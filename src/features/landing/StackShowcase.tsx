@@ -34,7 +34,14 @@ export function StackShowcase() {
                     <h3 id="stackTechTitle">{techStack.label}</h3>
                     <p className="stack-panel-note">{techStack.note}</p>
                 </header>
-                <ChipList tools={techStack.tools} />
+                <div className="workflow-grid">
+                    {techStack.groups.map(group => (
+                        <article className="workflow-card" key={group.label}>
+                            <h4 className="section-label">{group.label}</h4>
+                            <ChipList tools={group.tools} />
+                        </article>
+                    ))}
+                </div>
             </section>
             <section className="stack-panel stack-ai" aria-labelledby="stackAiTitle">
                 <header className="stack-panel-header">

@@ -1,9 +1,14 @@
 /** Public information shared by the landing page, resume and LaTeX generator. */
+const introduction = 'I build practical web applications and automation systems.';
+const studies = 'I currently study Informatics Engineering at ITERA while working on projects and campus initiatives.';
+
 export const profile = {
     name: 'Pangestu Anton Widodo',
     shortName: 'Pangestu Anton',
     role: 'Informatics student & software developer',
-    summary: 'I build practical web applications and automation systems. I currently study Informatics Engineering at ITERA while working on projects and campus initiatives.',
+    introduction,
+    studies,
+    summary: `${introduction} ${studies}`,
     location: 'Lampung, Indonesia',
     email: 'pangestuanton44@gmail.com',
     website: 'https://antonique.web.id',

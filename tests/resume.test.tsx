@@ -12,14 +12,14 @@ function renderRoute(path: string) {
 }
 
 describe('shared web and PDF resume', () => {
-    it('places the direct PDF download next to View projects and links to the accessible preview', async () => {
+    it('keeps the direct PDF download in About and links to the accessible preview', async () => {
         const user = userEvent.setup();
         renderRoute('/');
-        const view = screen.getByRole('link', { name: 'View projects' });
         const download = screen.getByRole('link', { name: 'Download CV' });
-        expect(view.nextElementSibling).toBe(download);
+        expect(download.closest('#about')).toBeInTheDocument();
         expect(download).toHaveAttribute('href', resumePath);
         expect(download).toHaveAttribute('download', 'CV ATS Friendly - Pangestu Anton.pdf');
+        await user.click(screen.getByText('Selected GitHub repositories'));
         for (const project of projects) {
             expect(screen.getByRole('link', { name: project.title })).toHaveAttribute('href', project.url);
         }

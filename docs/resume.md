@@ -26,7 +26,7 @@ npm run cv:check
 npm run dev
 ```
 
-Di halaman utama, tombol **Download CV** berada di sebelah **View projects**. Tautan **Resume** membuka `/resume`, pratinjau HTML yang mengikuti ukuran layar dan tema situs. Pilih **Open PDF** untuk melihat tata letak cetak sebenarnya. Kedua tombol unduh mengambil `/resume.pdf`.
+Di halaman utama, tombol **Download CV** berada di bagian **About**. Tautan **Resume** membuka `/resume`, pratinjau HTML yang mengikuti ukuran layar dan tema situs. Pilih **Open PDF** untuk melihat tata letak cetak sebenarnya. Kedua tombol unduh mengambil `/resume.pdf`.
 
 ## Mengubah PDF
 

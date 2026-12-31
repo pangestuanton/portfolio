@@ -1,80 +1,72 @@
 import { ArrowUpRight } from 'lucide-react';
 import { SplitHeading } from '../../components/SplitHeading';
-import { education, experienceEntries, profile, projects } from '../../data/portfolio';
+import { education, profile, projects } from '../../data/portfolio';
+import { DownloadCV } from '../resume/DownloadCV';
+import { Portrait } from './Portrait';
+import { ExperienceTimeline } from './ExperienceTimeline';
+import { ContactEmail } from './ContactEmail';
+import { featuredProjects } from './content';
 import { StackShowcase } from './StackShowcase';
 
 /** About, education, experience, stack, projects and contact sections. */
 export function LandingSections() {
     return (
         <>
-            <section className="section container" id="about">
-                <header className="section-header reveal">
-                    <p className="section-label">About</p>
-                    <SplitHeading as="h2" text="Learning through real work." />
-                </header>
-                <div className="about-layout reveal">
-                    <p className="lead">I am interested in web development, backend systems, and API integration. I like breaking problems into smaller parts and building solutions people can use.</p>
-                    <div className="about-copy">
-                        <p>Beyond programming, organizational work has taught me how to manage tasks, communicate with a team, and take responsibility for the outcome.</p>
-                        <p>I am still learning. This portfolio documents what I have built and the skills I am currently developing.</p>
-                    </div>
+            <section className="section container about-layout" id="about">
+                <div className="about-intro">
+                    <header className="section-header reveal">
+                        <p className="section-label">About</p>
+                        <SplitHeading as="h2" text="Learning through real work." />
+                    </header>
+                    <Portrait />
                 </div>
-            </section>
-
-            <section className="section container" id="education">
-                <header className="section-header reveal">
-                    <p className="section-label">Education</p>
-                    <SplitHeading as="h2" text="Academic background." />
-                </header>
-                <article className="education-panel reveal">
-                    <div className="education-entries">
-                        {education.map(item => (
-                            <div key={item.school} className={item.status ? 'education-current' : undefined}>
-                                <div>
-                                    <span className="mono">{item.date}</span>
-                                    <h3>{item.school}</h3>
-                                    <p>
-                                        {item.program}
-                                        {item.url && <> · <a href={item.url} target="_blank" rel="noopener noreferrer">{new URL(item.url).hostname}</a></>}
-                                    </p>
-                                </div>
-                                {item.status && (
-                                    <dl>
-                                        <div><dt>Focus</dt><dd>{item.focus}</dd></div>
-                                        <div><dt>Status</dt><dd>{item.status}</dd></div>
-                                    </dl>
-                                )}
-                            </div>
-                        ))}
+                <div className="about-details">
+                    <div className="about-bio reveal">
+                        <p className="lead">I am interested in web development, backend systems, and API integration. I like breaking problems into smaller parts and building solutions people can use.</p>
+                        <div className="about-copy">
+                            <p>{profile.studies}</p>
+                            <p>Beyond programming, organizational work has taught me how to manage tasks, communicate with a team, and take responsibility for the outcome.</p>
+                            <p>I am still learning. This portfolio documents what I have built and the skills I am currently developing.</p>
+                        </div>
+                        <dl className="quick-facts">
+                            <div><dt>Location</dt><dd>{profile.location}</dd></div>
+                            <div><dt>Education</dt><dd>{education[0].shortProgram ?? education[0].school}</dd></div>
+                        </dl>
+                        <DownloadCV />
                     </div>
-                </article>
-            </section>
 
-            <section className="section container" id="experience">
-                <header className="section-header reveal">
-                    <p className="section-label">Experience</p>
-                    <SplitHeading as="h2" text="Campus, organizational and school experience." />
-                </header>
-                <div className="experience-list">
-                    {experienceEntries.map((entry, index) => (
-                        <article className="experience-item reveal" key={entry.title}>
-                            <div className="experience-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</div>
-                            <div className="experience-content">
-                                <div className="item-meta">
-                                    <span className="mono">{entry.date}</span>
-                                    <span>{entry.category}</span>
-                                </div>
-                                <h3>{entry.title}</h3>
-                                <p className="role">{entry.role}</p>
-                                <p>{entry.description}</p>
-                                <ul className="tag-list">
-                                    {entry.tags.map(tag => <li key={tag}>{tag}</li>)}
-                                </ul>
+                    <section id="education">
+                        <header className="section-header reveal">
+                            <p className="section-label">Education</p>
+                            <SplitHeading as="h2" text="Academic background." />
+                        </header>
+                        <article className="education-panel reveal">
+                            <div className="education-entries">
+                                {education.map(item => (
+                                    <div key={item.school} className={item.status ? 'education-current' : undefined}>
+                                        <div>
+                                            <span className="mono">{item.date}</span>
+                                            <h3>{item.school}</h3>
+                                            <p>
+                                                {item.program}
+                                                {item.url && <> · <a href={item.url} target="_blank" rel="noopener noreferrer">{new URL(item.url).hostname}</a></>}
+                                            </p>
+                                        </div>
+                                        {item.status && (
+                                            <dl>
+                                                <div><dt>Focus</dt><dd>{item.focus}</dd></div>
+                                                <div><dt>Status</dt><dd>{item.status}</dd></div>
+                                            </dl>
+                                        )}
+                                    </div>
+                                ))}
                             </div>
                         </article>
-                    ))}
+                    </section>
                 </div>
             </section>
+
+            <ExperienceTimeline />
 
             <section className="section container" id="skills" aria-labelledby="stackTitle">
                 <header className="section-header reveal">
@@ -89,10 +81,27 @@ export function LandingSections() {
             <section className="section container" id="projects">
                 <header className="section-header reveal">
                     <p className="section-label">Projects</p>
-                    <SplitHeading as="h2" text="See my work on GitHub." />
+                    <SplitHeading as="h2" text="Explore my work." />
                 </header>
-                <article className="project-panel reveal">
-                    <div className="project-copy">
+                <div className="project-grid">
+                    {featuredProjects.map(({ title, url, description, action, cover, icon: Icon }) => (
+                        <article className="project-panel reveal" key={url}>
+                            <div className="project-preview">
+                                {cover ? <img src={cover} width={960} height={540} alt="" loading="lazy" /> : <Icon aria-hidden="true" />}
+                            </div>
+                            <div className="project-copy">
+                                <h3>{title}</h3>
+                                <p>{description}</p>
+                                <a className="primary-button" href={url} target="_blank" rel="noopener noreferrer">
+                                    {action} <ArrowUpRight aria-hidden="true" />
+                                </a>
+                            </div>
+                        </article>
+                    ))}
+                </div>
+                <details className="project-repositories">
+                    <summary>Selected GitHub repositories</summary>
+                    <div>
                         {projects.map(project => (
                             <div className="project-row" key={project.url}>
                                 <span className="mono">{project.stack}</span>
@@ -102,13 +111,8 @@ export function LandingSections() {
                                 <p>{project.description}</p>
                             </div>
                         ))}
-                        <div className="button-row">
-                            <a className="primary-button" href={profile.github} target="_blank" rel="noopener noreferrer">
-                                View GitHub <ArrowUpRight aria-hidden="true" />
-                            </a>
-                        </div>
                     </div>
-                </article>
+                </details>
             </section>
 
             <section className="contact-section" id="contact">
@@ -116,9 +120,7 @@ export function LandingSections() {
                     <p className="section-label">Contact</p>
                     <SplitHeading as="h2" text="Want to discuss a project or opportunity?" />
                     <p>I am open to conversations about web development, project collaboration, and learning opportunities.</p>
-                    <a className="contact-link" href={`mailto:${profile.email}`}>
-                        {profile.email} <ArrowUpRight aria-hidden="true" />
-                    </a>
+                    <ContactEmail />
                     <div className="social-row">
                         <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
                         <a href={profile.github} target="_blank" rel="noopener noreferrer">GitHub</a>

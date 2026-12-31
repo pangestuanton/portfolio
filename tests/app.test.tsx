@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { AppRoutes } from '../src/App';
 import { ThemeProvider } from '../src/lib/theme';
+import { technicalSkills } from '../src/data/portfolio';
 import { MaintenanceView } from '../src/features/landing/MaintenanceView';
 import type { Moment } from '../src/features/love/moments';
 
@@ -71,6 +72,65 @@ describe('landing route', () => {
         expect(document.head.querySelector('link[rel="canonical"]')).toHaveAttribute('href', 'https://antonique.web.id/');
     });
 
+    it('pairs the hero actions and dismisses the workspace hint on first input', async () => {
+        const user = userEvent.setup();
+        renderAt('/');
+        const view = screen.getByRole('link', { name: 'View projects' });
+        expect(view).toHaveAttribute('href', '#projects');
+        expect(view.nextElementSibling).toHaveAttribute('href', '#contact');
+        const scene = screen.getByRole('img', { name: /3D voxel/ });
+        const stage = scene.closest('.workspace-stage');
+        expect(stage).not.toHaveClass('is-explored');
+        await user.pointer({ target: scene, keys: '[TouchA]' });
+        expect(stage).toHaveClass('is-explored');
+    });
+
+    it('features exactly two external destinations and groups every existing technology once', () => {
+        renderAt('/');
+        const cards = document.querySelectorAll<HTMLElement>('.project-panel');
+        expect(cards).toHaveLength(2);
+        for (const [index, name, url] of [
+            [0, 'Visit TikTok', 'https://www.tiktok.com/@404_logic_not'],
+            [1, 'View GitHub', 'https://github.com/pangestuanton'],
+        ] as const) {
+            const link = within(cards[index]).getByRole('link', { name });
+            expect(link).toHaveAttribute('href', url);
+            expect(link).toHaveAttribute('target', '_blank');
+            expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+        }
+        const tools = Array.from(document.querySelectorAll('.stack-tech li'), item => item.textContent);
+        expect(tools.sort()).toEqual(technicalSkills.flatMap(group => group.tools.map(tool => tool.name)).sort());
+    });
+
+    it('filters experience with stable timeline numbers and restores the full list', async () => {
+        const user = userEvent.setup();
+        renderAt('/');
+        for (const [name, numbers] of [
+            ['Tech', ['01']], ['Leadership', ['02']], ['Organization', ['03', '05']],
+            ['Achievement', ['04']], ['All', ['01', '02', '03', '04', '05']],
+        ] as const) {
+            const button = screen.getByRole('button', { name });
+            await user.click(button);
+            expect(button).toHaveAttribute('aria-pressed', 'true');
+            expect(Array.from(document.querySelectorAll('.experience-index'), node => node.textContent)).toEqual(numbers);
+        }
+    });
+
+    it('copies the same address as mailto and reports denied access', async () => {
+        const user = userEvent.setup();
+        renderAt('/');
+        const address = 'pangestuanton44@gmail.com';
+        expect(screen.getByRole('link', { name: address })).toHaveAttribute('href', `mailto:${address}`);
+        const button = screen.getByRole('button', { name: 'Copy email' });
+        await user.click(button);
+        expect(await navigator.clipboard.readText()).toBe(address);
+        expect(button).toHaveTextContent('Copied');
+        vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValueOnce(new Error('Denied'));
+        await user.click(button);
+        expect(await screen.findByText(/Copy unavailable/)).toBeInTheDocument();
+        expect(button).toHaveTextContent('Copy email');
+    });
+
     it('toggles light/dark theme, persists the choice, and updates the accessible label', async () => {
         const user = userEvent.setup();
         renderAt('/');
@@ -89,7 +149,7 @@ describe('landing route', () => {
         renderAt('/');
         const nav = screen.getByRole('navigation', { name: 'Main navigation' });
         const links = within(nav).getAllByRole('link');
-        const sections = document.querySelectorAll('main > section[id]');
+        const sections = document.querySelectorAll('main section[id]');
         expect(links).toHaveLength(sections.length);
         links.forEach((link, index) => {
             expect(link).toHaveAttribute('href', `#${sections[index].id}`);
@@ -103,7 +163,7 @@ describe('landing route', () => {
         renderAt('/');
         const nav = screen.getByRole('navigation', { name: 'Section navigation' });
         const links = within(nav).getAllByRole('link');
-        const sections = document.querySelectorAll('main > section[id]');
+        const sections = document.querySelectorAll('main section[id]');
         expect(links).toHaveLength(sections.length);
         links.forEach((link, index) => {
             expect(link).toHaveAttribute('href', `#${sections[index].id}`);
@@ -123,7 +183,7 @@ describe('landing route', () => {
         vi.spyOn(document.documentElement, 'scrollHeight', 'get').mockReturnValue(6550);
         renderAt('/');
         const nav = within(screen.getByRole('navigation', { name: 'Main navigation' }));
-        document.querySelectorAll('main > section[id]').forEach((section, index) => {
+        document.querySelectorAll('main section[id]').forEach((section, index) => {
             vi.spyOn(section, 'getBoundingClientRect').mockImplementation(
                 () => new DOMRect(0, index * 1000 - window.scrollY, 800, 1000),
             );
