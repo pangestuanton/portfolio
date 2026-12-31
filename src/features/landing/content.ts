@@ -23,6 +23,7 @@ interface FeaturedProject {
 export const featuredProjects: FeaturedProject[] = [
     {
         title: '404: Logic Not Found',
+        cover: '/assets/project/qc.jpg',
         description: 'Automated short-form coding and tech content channel on TikTok.',
         url: 'https://www.tiktok.com/@404_logic_not',
         action: 'Visit TikTok',
